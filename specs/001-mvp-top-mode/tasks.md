@@ -15,9 +15,9 @@
 ## Phase 0 — Foundation
 
 ### T0.1 · Minimal buildable app
-- [ ] Add `src-tauri/src/lib.rs` with an empty `run()` that starts Tauri with no windows.
-- [ ] Add a placeholder `src/index.html` + `src/style.css` (transparent `html`/`body`, no margins, no scrollbars).
-- [ ] Add `npm test` → `node --test tests/`.
+- [x] Add `src-tauri/src/lib.rs` with an empty `run()` that starts Tauri with no windows.
+- [x] Add a placeholder `src/index.html` + `src/style.css` (transparent `html`/`body`, no margins, no scrollbars).
+- [x] Add `npm test` → `node --test "tests/**/*.test.js"`.
 
 **Covers:** — (enabler) · **Done when:** `npm run dev` compiles and starts without errors on macOS.
 
