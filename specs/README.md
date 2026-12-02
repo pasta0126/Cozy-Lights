@@ -1,0 +1,44 @@
+# Specs — Cozy Lights
+
+Spec-Driven Development (SDD). **No code is written for a feature until its specs are approved.**
+
+## Structure
+
+```
+specs/
+  00-product.md               Vision, scope and principles (apply to everything)
+  NNN-feature-name/
+    requirements.md           WHAT: user stories + acceptance criteria (EARS)
+    design.md                 HOW: architecture, decisions, risks
+    tasks.md                  Implementation plan, traceable to requirements
+```
+
+## Workflow
+
+1. **requirements.md** → review → approved
+2. **design.md** → review → approved
+3. **tasks.md** → review → approved
+4. Implementation, task by task; each task references the requirements it covers (`R1.2`).
+5. If something changes during implementation, **the spec is updated first**.
+
+## Document status
+
+Every document states its status in its header: `Draft` · `In review` · `Approved`.
+
+## Language
+
+All documentation, code, comments and the app's user interface are in **English**.
+
+## Criteria format (EARS)
+
+- **Ubiquitous:** The system SHALL …
+- **Event-driven:** WHEN <event>, the system SHALL …
+- **State-driven:** WHILE <state>, the system SHALL …
+- **Optional feature:** WHERE <condition/platform>, the system SHALL …
+- **Unwanted behavior:** IF <abnormal situation>, THEN the system SHALL …
+
+## Feature index
+
+| ID  | Feature                                   | Status |
+|-----|-------------------------------------------|--------|
+| 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Requirements approved · Design approved · Tasks pending |
