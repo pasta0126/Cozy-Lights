@@ -41,4 +41,4 @@ All documentation, code, comments and the app's user interface are in **English*
 
 | ID  | Feature                                   | Status |
 |-----|-------------------------------------------|--------|
-| 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Requirements approved · Design approved · Tasks pending |
+| 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Requirements approved · Design approved · Tasks approved · Implementation in progress |

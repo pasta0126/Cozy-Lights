@@ -42,7 +42,7 @@ This project follows **spec-driven development**: every feature is specified in 
 |----------|---------|
 | [specs/README.md](specs/README.md) | Workflow and feature index |
 | [specs/00-product.md](specs/00-product.md) | Vision, principles and roadmap |
-| [specs/001-mvp-top-mode/](specs/001-mvp-top-mode/) | MVP requirements and design |
+| [specs/001-mvp-top-mode/](specs/001-mvp-top-mode/) | MVP requirements, design and tasks |
 
 ### Prerequisites
 
@@ -69,4 +69,4 @@ Builds are not code-signed yet, so the first launch shows a system warning. On m
 
 ## License
 
-To be decided.
+[MIT](LICENSE)

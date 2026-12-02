@@ -2,6 +2,9 @@
 name = "cozy-lights"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
+description = "Cozy animated holiday lights for your desktop"
+repository = "https://github.com/pasta0126/Cozy-Lights"
 
 [lib]
 name = "cozy_lights_lib"
