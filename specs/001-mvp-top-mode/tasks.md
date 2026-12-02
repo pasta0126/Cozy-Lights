@@ -35,30 +35,33 @@
 ## Phase 1 — Technical spike (risks first)
 
 ### T1.1 · Transparent overlay window
-- [ ] Create the `lights-top` window from Rust in `setup` with the properties in design §2 (`transparent`, no decorations or shadow, not resizable, `always_on_top`, `skip_taskbar`, `visible_on_all_workspaces`).
-- [ ] Create it hidden, position it, then show it.
-- [ ] Temporary test drawing in `index.html`: a line and a few colored circles on a fully transparent background.
+- [x] Create the `lights-top` window from Rust in `setup` with the properties in design §2 (`transparent`, no decorations or shadow, not resizable, `always_on_top`, `skip_taskbar`, `visible_on_all_workspaces`).
+- [x] Create it hidden, position it, then show it.
+- [x] Temporary test drawing in `index.html`: a line and a few colored circles on a fully transparent background.
 
 **Covers:** R1.4, R2.3, R2.5 · **Done when:** on both platforms, only the test drawing is visible: no black or white background, frame or shadow (**risk 2**).
 
 ### T1.2 · Placement on the primary monitor
-- [ ] `placement.rs`: read the primary monitor's `work_area` and scale factor; compute position and size in physical pixels (width = work area, height = `100 × scale`).
-- [ ] If `work_area` is not available in the Tauri version used, implement the fallback (design §11, **risk 5**) and update the design.
+- [x] `placement.rs`: read the primary monitor's `work_area` and scale factor; compute position and size in physical pixels (width = work area, height = `100 × scale`).
+- [x] ~~If `work_area` is not available in the Tauri version used, implement the fallback~~ Not needed: `work_area` and `focusable` exist in Tauri 2.13 (**risk 5 resolved**).
 
 **Covers:** R1.1, R1.2, R1.3 · **Done when:** on macOS the strip sits right below the menu bar across the full width; on Windows it sits at the top of the screen (and below the taskbar if the taskbar is at the top).
 
 ### T1.3 · Never get in the way
-- [ ] `set_ignore_cursor_events(true)`.
-- [ ] `focused(false)` + `focusable(false)`; if Windows still activates the window, apply `WS_EX_NOACTIVATE` (design §11, **risk 3**).
-- [ ] macOS: `ActivationPolicy::Accessory`.
+- [x] `set_ignore_cursor_events(true)`.
+- [x] `focused(false)` + `focusable(false)`.
+- [ ] If Windows still activates the window, apply `WS_EX_NOACTIVATE` (design §11, **risk 3**) — pending Windows test.
+- [x] macOS: `ActivationPolicy::Accessory`.
 
 **Covers:** R2.1, R2.2, R2.4, R2.6 · **Done when:** checklist items M1–M6 and W1–W5 pass (see *Manual verification*).
 
 ### T1.4 · Minimal tray and clean exit
-- [ ] `tray.rs`: tray icon (template icon on macOS) with a single **Quit Cozy Lights** item.
-- [ ] `WindowEvent::Destroyed` → `app.exit(0)`.
+- [x] `tray.rs`: tray icon (template icon on macOS) with a single **Quit Cozy Lights** item.
+- [x] `WindowEvent::Destroyed` → `app.exit(0)`.
 
 **Covers:** R5.1, R5.3, R7.2 · **Done when:** *Quit* closes the app completely, and no process is left behind on either platform.
+
+**Spike notes (macOS, 2026-12-02):** transparent window confirmed (no background, frame or shadow); strip placed right below the menu bar at full width; process type is `UIElement` (no Dock icon, not in Cmd+Tab); the frontmost app keeps focus after launch.
 
 ### ✅ Checkpoint 1 — Spike go/no-go
 User tests the CI build on the Windows PC and the local build on the Mac. If any risk materializes and the mitigation in design §11 does not work, **update `design.md`** before Phase 2.

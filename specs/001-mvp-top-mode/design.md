@@ -129,7 +129,7 @@ interface BulbRenderer {
 ## 7. Tray (R5)
 
 - `TrayIconBuilder` with a custom icon.
-  - On macOS it is a monochrome template (`icon_as_template(true)`) so it adapts to a light or dark menu bar.
+  - On macOS it is a monochrome template (`icon_templated(…)`) so it adapts to a light or dark menu bar.
   - On Windows it is the full-color icon.
 - Menu: **Pause Animation** (label switches to *Resume Animation*), a separator, and **Quit Cozy Lights**. *Quit* calls `app.exit(0)` (R5.3).
 - On macOS the menu opens on left click, like any menu bar icon.
@@ -198,7 +198,7 @@ cozy-lights/
 | 2 | On Windows, the transparent WebView2 renders a black background on some GPUs or versions | Breaks R1.4 | Test it **first** on the Windows PC (technical spike task) |
 | 3 | A non-focusable window that still gets activated when shown on Windows | Breaks R2.2 | `focusable(false)` and show without activating. If that fails, apply the `WS_EX_NOACTIVATE` style via `windows-sys` |
 | 4 | CPU/GPU cost of the WebView with an animated transparent window | Breaks R6.3 | Pre-rendered sprites, cached cable, 30 fps. If not enough, drop to 20 fps or redraw only the bulbs that change |
-| 5 | The `work_area` or `focusable` API does not exist in the Tauri 2 version used | Blocks placement or focus handling | Verify in the technical spike. Fallbacks: compute the work area with native APIs or set Windows styles directly |
+| 5 | The `work_area` or `focusable` API does not exist in the Tauri 2 version used | Blocks placement or focus handling | **Resolved:** both APIs exist in Tauri 2.13 |
 | 6 | Without signing, Gatekeeper and SmartScreen scare other users | Installation friction | Document the steps. Signing is deferred to phase 007 |
 
 ## 12. Decisions made
