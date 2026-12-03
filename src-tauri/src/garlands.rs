@@ -1,0 +1,177 @@
+//! One garland window per monitor, kept in sync by a watcher (design §2, R1.1, R7.1, R7.2).
+
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::thread;
+use std::time::Duration;
+
+use tauri::{AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
+
+use crate::placement::{self, Placement};
+use crate::settings::{self, Size};
+
+/// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
+const POLL_INTERVAL: Duration = Duration::from_secs(1);
+
+/// A monitor's identity: its name plus its physical position. Two identical
+/// monitors may share a name, but not a position.
+type MonitorKey = (String, i32, i32);
+
+/// Shared app state.
+pub struct State {
+    inner: Mutex<Inner>,
+}
+
+struct Inner {
+    size: Size,
+    paused: bool,
+    /// Open garlands: monitor → window label.
+    windows: HashMap<MonitorKey, String>,
+    next_id: u32,
+}
+
+impl State {
+    pub fn new(size: Size) -> Self {
+        Self {
+            inner: Mutex::new(Inner {
+                size,
+                paused: false,
+                windows: HashMap::new(),
+                next_id: 0,
+            }),
+        }
+    }
+
+    pub fn size(&self) -> Size {
+        self.inner.lock().unwrap().size
+    }
+
+    pub fn paused(&self) -> bool {
+        self.inner.lock().unwrap().paused
+    }
+}
+
+fn key(monitor: &Monitor) -> MonitorKey {
+    let pos = monitor.position();
+    (monitor.name().cloned().unwrap_or_default(), pos.x, pos.y)
+}
+
+/// Brings the garland windows in line with the connected monitors:
+/// creates, closes, recreates and re-places windows as needed.
+/// Must run on the main thread.
+pub fn sync(app: &AppHandle) {
+    let monitors = match app.available_monitors() {
+        Ok(m) if !m.is_empty() => m,
+        // No information (e.g. lid closed): leave the current windows alone.
+        _ => return,
+    };
+    let state = app.state::<State>();
+    let mut inner = state.inner.lock().unwrap();
+    let (size, paused) = (inner.size, inner.paused);
+
+    // Create or fix first, close afterwards, so there is never a moment with no window.
+    let mut wanted = HashMap::new();
+    for monitor in &monitors {
+        let k = key(monitor);
+        let p = placement::compute(monitor, size);
+        let existing = inner
+            .windows
+            .get(&k)
+            .and_then(|label| app.get_webview_window(label));
+        match existing {
+            Some(window) => {
+                if !placement::matches(&window, p) {
+                    let _ = placement::apply(&window, p);
+                }
+            }
+            None => {
+                // New monitor, or a window closed by someone else (R7.2).
+                let label = format!("lights-top-{}", inner.next_id);
+                inner.next_id += 1;
+                match create_window(app, &label, p, size, paused) {
+                    Ok(()) => {
+                        inner.windows.insert(k.clone(), label);
+                    }
+                    Err(e) => eprintln!("cozy-lights: could not create {label}: {e}"),
+                }
+            }
+        }
+        wanted.insert(k, ());
+    }
+
+    // Close the garlands of monitors that are gone.
+    let gone: Vec<MonitorKey> = inner
+        .windows
+        .keys()
+        .filter(|k| !wanted.contains_key(*k))
+        .cloned()
+        .collect();
+    for k in gone {
+        if let Some(label) = inner.windows.remove(&k) {
+            if let Some(window) = app.get_webview_window(&label) {
+                let _ = window.destroy();
+            }
+        }
+    }
+}
+
+/// Starts the monitor watcher thread (R7.1).
+pub fn start_watcher(app: &AppHandle) {
+    let app = app.clone();
+    thread::spawn(move || loop {
+        thread::sleep(POLL_INTERVAL);
+        let handle = app.clone();
+        if app.run_on_main_thread(move || sync(&handle)).is_err() {
+            break; // event loop gone: the app is exiting
+        }
+    });
+}
+
+/// Changes the garland size: saves it, resizes every window, tells the WebViews (R10.2).
+pub fn set_size(app: &AppHandle, size: Size) {
+    app.state::<State>().inner.lock().unwrap().size = size;
+    settings::save(app, size);
+    sync(app); // every window's wanted height changed
+    let _ = app.emit("garland:size", serde_json::json!({ "size": size.id() }));
+}
+
+/// Pauses or resumes the animation in every window (R4.4).
+pub fn set_paused(app: &AppHandle, paused: bool) {
+    app.state::<State>().inner.lock().unwrap().paused = paused;
+    let _ = app.emit("animation:paused", serde_json::json!({ "paused": paused }));
+}
+
+/// Creates one transparent, click-through garland window (design §2).
+fn create_window(
+    app: &AppHandle,
+    label: &str,
+    p: Placement,
+    size: Size,
+    paused: bool,
+) -> tauri::Result<()> {
+    // Initial state for main.js, available before it runs.
+    let init = format!(
+        "window.__COZY__ = {{ size: {:?}, paused: {} }};",
+        size.id(),
+        paused
+    );
+    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
+        .title("Cozy Lights")
+        .initialization_script(&init)
+        .transparent(true) // R1.4
+        .decorations(false) // R1.4
+        .shadow(false) // R1.4
+        .resizable(false)
+        .always_on_top(true) // R2.3
+        .skip_taskbar(true) // R2.4 (Windows)
+        .visible_on_all_workspaces(true) // R2.5
+        .focused(false) // R2.2
+        .focusable(false) // R2.2
+        .visible(false) // positioned first, shown afterwards
+        .build()?;
+
+    placement::apply(&window, p)?;
+    window.set_ignore_cursor_events(true)?; // R2.1
+    window.show()?;
+    Ok(())
+}

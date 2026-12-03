@@ -111,27 +111,29 @@ User tests the CI build on the Windows PC and the local build on the Mac. If any
 ## Phase 2b — Every monitor and sizes (revision 2)
 
 ### T2.5 · Mixed-scaling placement fix
-- [ ] `placement.rs`: compute the placement **for a given monitor** (not only the primary one).
-- [ ] `apply`: `set_position` first, then `set_size`; read back `outer_size()` and set the size again if it differs (design §2, risk 7).
+- [x] `placement.rs`: compute the placement **for a given monitor** (not only the primary one).
+- [x] `apply`: `set_position` first, then `set_size`; read back `outer_size()` and set the size again if it differs (design §2, risk 7).
 
 **Covers:** R1.6 · **Done when:** on the Windows PC with mixed scaling, every garland ends exactly at its monitor's right edge.
 
 ### T2.6 · One garland per monitor + monitor watcher
-- [ ] `garlands.rs`: registry `monitor identity → window label`; create one `lights-top-<n>` window per monitor at startup (window properties unchanged from T1.1–T1.3).
-- [ ] Watcher thread, every 1 s: create windows for new monitors, close windows of removed monitors, re-place windows whose work area or scale changed; recreate windows closed by anyone else (design §2).
-- [ ] Remove the `WindowEvent::Destroyed → exit` handler: the app now exits only via *Quit* (R7.2 rev. 2).
-- [ ] Empty or failing monitor list → leave the current windows alone.
+- [x] `garlands.rs`: registry `monitor identity → window label`; create one `lights-top-<n>` window per monitor at startup (window properties unchanged from T1.1–T1.3).
+- [x] Watcher thread, every 1 s: create windows for new monitors, close windows of removed monitors, re-place windows whose work area or scale changed; recreate windows closed by anyone else (design §2).
+- [x] Remove the `WindowEvent::Destroyed → exit` handler: the app now exits only via *Quit* (R7.2 rev. 2).
+- [x] Empty or failing monitor list → leave the current windows alone.
 
 **Covers:** R1.1–R1.3, R7.1, R7.2 · **Done when:** checklist items M11–M12 and W11–W13 pass.
 
 ### T2.7 · Garland sizes + settings file
-- [ ] `config.js`: `SIZES` and `scaledConfig(config, size)`; `main.js` reads `window.__COZY__.size` and listens to `garland:size` (re-prepares the renderer, recomputes the layout).
-- [ ] `settings.rs`: `Size` enum with `factor()`, load/save `settings.json` in `app_config_dir()`; default Medium; invalid file → default, no error.
-- [ ] Windows get their height from the size; new windows receive the initial state through an initialization script (`window.__COZY__`).
-- [ ] `tray.rs`: **Size** submenu (Small / Medium / Large check items); on pick: save, update checks, resize all windows, emit `garland:size`.
-- [ ] Tests: `tests/config.test.js` — scaled lengths, unscaled `bulbsPerArc`/`maxFps`/palette, vertical budget and arc counts per size (13/9/6 at 1920 px), and the factors and base strip height in `settings.rs`/`placement.rs` match `config.js`.
+- [x] `config.js`: `SIZES` and `scaledConfig(config, size)`; `main.js` reads `window.__COZY__.size` and listens to `garland:size` (re-prepares the renderer, recomputes the layout).
+- [x] `settings.rs`: `Size` enum with `factor()`, load/save `settings.json` in `app_config_dir()`; default Medium; invalid file → default, no error.
+- [x] Windows get their height from the size; new windows receive the initial state through an initialization script (`window.__COZY__`).
+- [x] `tray.rs`: **Size** submenu (Small / Medium / Large check items); on pick: save, update checks, resize all windows, emit `garland:size`.
+- [x] Tests: `tests/config.test.js` — scaled lengths, unscaled `bulbsPerArc`/`maxFps`/palette, vertical budget and arc counts per size (13/9/6 at 1920 px), and the factors and base strip height in `settings.rs`/`placement.rs` match `config.js`.
 
 **Covers:** R5.2, R9.5, R10.1–R10.4 · **Done when:** `npm test` passes, and changing the size from the tray applies to every monitor at once and survives a restart (checklist M13, W14).
+
+**Phase 2b/3 notes (2026-12-03):** implemented together and checked in headless Chrome at 2× (three sizes, alternation visible). `main.js` waits for a non-zero window size before drawing (found in the headless check: a 0-px canvas made `drawImage` throw). Pending: real check on the 3-monitor Windows PC and on the Mac (checklist M11–M13, W11–W14).
 
 ### ✅ Checkpoint 2 — Look and density
 User reviews the garland on every monitor and both platforms, in the three sizes, and decides the **bulbs per arc** (R3.5) and, if needed, the size factors. Values are updated in `CONFIG` and in the spec. A new GitHub pre-release is published for this review.
@@ -141,9 +143,9 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 ## Phase 3 — Animation
 
 ### T3.1 · Alternating animation logic (`animation.js`) + tests
-- [ ] `CONFIG.animation = { hold, fade, dim }` (design §5).
-- [ ] Pure functions: `phase(t, cfg)`, `brightness(index, t, cfg)`, and the pause blend (`pausedBrightness(index, t, pausedAt, cfg)`, `isSettled(...)`), plus `nextChangeAt(t, cfg)` (when the next fade starts, for the idle wait).
-- [ ] `tests/animation.test.js`:
+- [x] `CONFIG.animation = { hold, fade, dim }` (design §5).
+- [x] Pure functions: `phase(t, cfg)`, `brightness(index, t, cfg)`, and the pause blend (`pausedBrightness(index, t, pausedAt, cfg)`, `isSettled(...)`), plus `nextChangeAt(t, cfg)` (when the next fade starts, for the idle wait).
+- [x] `tests/animation.test.js`:
   - even and odd brightness always add up to `1 + dim` (complementary, R4.2), sampled over several cycles;
   - brightness always within [dim, 1], and continuous (no jump larger than the slope allows between close samples);
   - constant during holds; one full cycle lasts `2·(hold + fade)`;
@@ -152,16 +154,16 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 **Covers:** R4.1, R4.2, R4.4, R4.5 · **Done when:** `npm test` passes.
 
 ### T3.2 · Animation loop
-- [ ] `requestAnimationFrame` loop capped at `CONFIG.maxFps` (frames arriving early are skipped), driven by `Date.now()` so every monitor is in sync.
-- [ ] Draws only while fading; during holds it sleeps (`setTimeout`) until `nextChangeAt`.
-- [ ] Each frame: `clearRect` → cached cable → bulbs with their brightness.
+- [x] `requestAnimationFrame` loop capped at `CONFIG.maxFps` (frames arriving early are skipped), driven by `Date.now()` so every monitor is in sync.
+- [x] Draws only while fading; during holds it sleeps (`setTimeout`) until `nextChangeAt`.
+- [x] Each frame: `clearRect` → cached cable → bulbs with their brightness.
 
 **Covers:** R4.1, R4.5, R6.1 · **Done when:** the garland alternates smoothly, the measured frame rate is ≤ 30 fps, and nothing is drawn during holds.
 
 ### T3.3 · Pause / resume
-- [ ] Tray: add **Pause Animation** / **Resume Animation** (label toggles) above *Quit*, with a separator.
-- [ ] Rust emits `animation:paused { paused }` to the window; `main.js` listens via `window.__TAURI__.event.listen`.
-- [ ] When paused: bulbs ease to fully lit, then the loop **stops**; resuming restarts it. New windows (a monitor plugged in while paused) start paused (`window.__COZY__.paused`).
+- [x] Tray: add **Pause Animation** / **Resume Animation** (label toggles) above *Quit*, with a separator.
+- [x] Rust emits `animation:paused { paused }` to the window; `main.js` listens via `window.__TAURI__.event.listen`.
+- [x] When paused: bulbs ease to fully lit, then the loop **stops**; resuming restarts it. New windows (a monitor plugged in while paused) start paused (`window.__COZY__.paused`).
 
 **Covers:** R4.4, R5.2, R6.2 · **Done when:** after pausing, no frames are drawn (verified with a frame counter in dev builds) until resume or resize.
 
