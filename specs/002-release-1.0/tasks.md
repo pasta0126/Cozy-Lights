@@ -60,7 +60,7 @@
 - [x] ~~Tag `v1.0.0-rc.2` with T2.4 → pre-release.~~ Tagged, then its build was cancelled while queued: the user approved releasing 1.0.0 directly (same code).
 
 ### ✅ Checkpoint — RC verified
-**Passed (2026-12-03)** with rc.1: L1–L4 OK, 001 quick pass OK, CPU not noticeable (running or paused), install warnings match the notes. P3 passed on 1.0.0 (Windows: Win+D keeps the garlands visible in Desktop Only; documented in 1.0.1). Still to confirm: U1 (with 1.0.1), U3–U4, P1, P2, P4; macOS *Show Desktop*.
+**Passed (2026-12-03)** with rc.1: L1–L4 OK, 001 quick pass OK, CPU not noticeable (running or paused), install warnings match the notes. P3 passed on 1.0.0 (Windows: Win+D keeps the garlands visible in Desktop Only; documented in 1.0.1). U2–U4, P1, P2 and P4 passed on 1.0.0 (2026-12-03). Still to confirm: U1, once 1.0.1 is published (1.0.0 must announce it); macOS *Show Desktop* in Desktop Only (not tested).
 User installs the RC on Windows and macOS: 001 checklist (quick pass), checklists below, CPU measurement (001 T5.2).
 
 ### T3.4 · Release 1.0.0

@@ -174,7 +174,7 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 ## Phase 4 — Robustness
 
 ### T4.1 · ~~Monitor watcher~~ → merged into T2.6 (revision 2)
-- [ ] Verify: changing the resolution, the scaling, or the macOS Dock/menu bar visibility (or the Windows taskbar position) re-lays out the affected garland within 2 s.
+- [x] Verify: changing the resolution, the scaling, or the macOS Dock/menu bar visibility (or the Windows taskbar position) re-lays out the affected garland within 2 s. *(Passed 2026-12-03 on 1.0.0.)*
 
 **Covers:** R7.1
 
