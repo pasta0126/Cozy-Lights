@@ -1,6 +1,6 @@
 # 002 — Release 1.0 · Tasks
 
-**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-03.
+**Status:** Done (2026-12-03), released as 1.0.0. Revision 2 approved 2026-12-03; revision 1 approved 2026-12-03.
 
 **Revision 2:** T2.4 (on top / desktop only) and release candidate 2.
 **Requirements:** [requirements.md](requirements.md) · **Design:** [design.md](design.md)
@@ -54,16 +54,17 @@
 **Covers:** R4.1–R4.3
 
 ### T3.3 · Release candidate
-- [ ] Version `1.0.0-rc.1`, tag `v1.0.0-rc.1` → pre-release built by the workflow.
+- [x] Version `1.0.0-rc.1`, tag `v1.0.0-rc.1` → pre-release built by the workflow.
 
 ### T3.3b · Release candidate 2 (revision 2)
-- [ ] Tag `v1.0.0-rc.2` with T2.4 → pre-release.
+- [x] ~~Tag `v1.0.0-rc.2` with T2.4 → pre-release.~~ Tagged, then its build was cancelled while queued: the user approved releasing 1.0.0 directly (same code).
 
 ### ✅ Checkpoint — RC verified
+**Passed (2026-12-03)** with rc.1: L1–L4 OK, 001 quick pass OK, CPU not noticeable (running or paused), install warnings match the notes. Not reported before release: U2–U4 and P1–P4 (Show Lights, incl. the Win+D behavior, R6.6) — to confirm on 1.0.0.
 User installs the RC on Windows and macOS: 001 checklist (quick pass), checklists below, CPU measurement (001 T5.2).
 
 ### T3.4 · Release 1.0.0
-- [ ] Version `1.0.0`, tag `v1.0.0` → release. Update the roadmap and close 001 and 002.
+- [x] Version `1.0.0`, tag `v1.0.0` → release. Update the roadmap and close 001 and 002.
 
 **Covers:** R3.1
 

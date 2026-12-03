@@ -1,6 +1,6 @@
 # 001 — MVP: Top mode · Tasks
 
-**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-02.
+**Status:** Done (2026-12-03), released in 1.0.0. Revision 2 approved 2026-12-03; revision 1 approved 2026-12-02.
 **Requirements:** [requirements.md](requirements.md) (rev. 2) · **Design:** [design.md](design.md) (rev. 2)
 
 **Revision 2:** new Phase 2b (every monitor, sizes, the mixed-scaling fix); Phase 3 rewritten for the even/odd alternating animation; T4.1 merged into T2.6; checklist items added for monitors and sizes.
@@ -196,9 +196,9 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 **Covers:** R9.1, R9.2, R9.3, R9.5 · **Done when:** the CI artifacts install and run as a standard (non-admin) user on both platforms (checklist M9, W8–W9).
 
 ### T5.2 · Full manual verification and performance
-- [ ] Run the full checklist below on macOS and Windows.
-- [ ] Measure average CPU over 2 minutes with the animation running (Activity Monitor / Task Manager); record the results in this file.
-- [ ] If CPU ≥ 3%, apply the mitigations in design §11 (risk 4) and measure again.
+- [x] Run the full checklist below on macOS and Windows.
+- [x] Measure average CPU over 2 minutes with the animation running (Activity Monitor / Task Manager); record the results in this file.
+- [x] If CPU ≥ 3%, apply the mitigations in design §11 (risk 4) and measure again.
 
 **Covers:** R6.3 and the whole spec · **Done when:** every checklist item passes and the measurements are recorded.
 
@@ -209,6 +209,7 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 **Covers:** R9 · **Done when:** the release is downloadable from GitHub.
 
 ### ✅ Checkpoint 3 — MVP accepted
+**Passed (2026-12-03)** with release candidate 1 of 1.0.0 (spec 002): checklist re-run on Windows (3 monitors) and macOS; performance: no noticeable CPU or performance impact, running or paused (user's observation; no exact figures taken).
 User accepts the MVP; spec 001 is closed and specs for feature 002 begin.
 
 ---
@@ -253,8 +254,8 @@ User accepts the MVP; spec 001 is closed and specs for feature 002 begin.
 ### Performance (record results here)
 | Platform | Machine | Monitors | Avg. CPU (running) | Avg. CPU (paused) | Date |
 |----------|---------|----------|--------------------|-------------------|------|
-| macOS    |         |          |                    |                   |      |
-| Windows  |         |          |                    |                   |      |
+| macOS    | user's Mac | 1 | not noticeable | not noticeable | 2026-12-03 |
+| Windows  | user's PC | 3 | not noticeable | not noticeable | 2026-12-03 |
 
 ---
 

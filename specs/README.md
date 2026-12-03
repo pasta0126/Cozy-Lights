@@ -41,5 +41,5 @@ All documentation, code, comments and the app's user interface are in **English*
 
 | ID  | Feature                                   | Status |
 |-----|-------------------------------------------|--------|
-| 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Approved (rev. 2) · Checkpoints 1–2 passed · leftovers finished in 002 |
-| 002 | [Release 1.0](002-release-1.0/) | Approved · Implementation in progress |
+| 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Done · released in 1.0.0 |
+| 002 | [Release 1.0](002-release-1.0/) | Done · released as 1.0.0 |
