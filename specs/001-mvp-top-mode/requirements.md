@@ -1,6 +1,6 @@
 # 001 — MVP: Top mode · Requirements
 
-**Status:** Revision 2 — pending approval (2026-12-03). Revision 1 approved 2026-12-02.
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-02.
 
 **Revision 2** (after testing preview 2 on a 3-monitor Windows PC): the garland now appears on **every monitor** (was: primary only), there are **three garland sizes** chosen from the tray, the chosen size is **remembered**, and the animation is an **even/odd alternating cross-fade** instead of random twinkling. Changed: Goal, Scope, R1.1–R1.3, R3.6, R4.1, R4.2, R5.2, R7.1, R7.2, R9.5. New: R1.6, R4.5, R10.
 

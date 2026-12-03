@@ -1,6 +1,6 @@
 # 001 — MVP: Top mode · Design
 
-**Status:** Revision 2 — pending approval (2026-12-03). Revision 1 approved 2026-12-02.
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-02.
 **Requirements:** [requirements.md](requirements.md) (revision 2)
 
 **Revision 2:** one window per monitor (§2), placement order fixed for mixed scaling (§2, risk 7), garland sizes and the settings file (§3, §7, §8, new §13), even/odd alternating animation instead of random twinkling (§5). Changed sections: §1, §2, §3, §5, §6, §7, §8, §9, §10, §11.

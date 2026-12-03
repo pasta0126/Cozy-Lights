@@ -1,6 +1,6 @@
 # 001 — MVP: Top mode · Tasks
 
-**Status:** Revision 2 — pending approval (2026-12-03). Revision 1 approved 2026-12-02.
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-02.
 **Requirements:** [requirements.md](requirements.md) (rev. 2) · **Design:** [design.md](design.md) (rev. 2)
 
 **Revision 2:** new Phase 2b (every monitor, sizes, the mixed-scaling fix); Phase 3 rewritten for the even/odd alternating animation; T4.1 merged into T2.6; checklist items added for monitors and sizes.
