@@ -11,7 +11,7 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-use crate::settings::Size;
+use crate::settings::{Layer, Size};
 use crate::{autostart, garlands};
 
 const QUIT_ID: &str = "quit";
@@ -20,6 +20,7 @@ const AUTOSTART_ID: &str = "autostart";
 const CHECK_UPDATES_ID: &str = "check-updates";
 const UPDATE_ID: &str = "update";
 const SIZE_PREFIX: &str = "size:";
+const LAYER_PREFIX: &str = "layer:";
 
 const PAUSE_LABEL: &str = "Pause Animation";
 const RESUME_LABEL: &str = "Resume Animation";
@@ -53,6 +54,19 @@ pub fn create(app: &App) -> tauri::Result<()> {
         .collect();
     let size_menu = Submenu::with_items(app, "Size", true, &size_refs)?;
 
+    let layer_items = Layer::ALL
+        .iter()
+        .map(|l| {
+            let id = format!("{LAYER_PREFIX}{}", l.id());
+            CheckMenuItem::with_id(app, id, l.label(), true, *l == settings.layer, None::<&str>)
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let layer_refs: Vec<&dyn IsMenuItem<Wry>> = layer_items
+        .iter()
+        .map(|i| i as &dyn IsMenuItem<Wry>)
+        .collect();
+    let layer_menu = Submenu::with_items(app, "Show Lights", true, &layer_refs)?;
+
     let autostart_item = CheckMenuItem::with_id(
         app,
         AUTOSTART_ID,
@@ -76,6 +90,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
         &[
             &pause,
             &size_menu,
+            &layer_menu,
             &PredefinedMenuItem::separator(app)?,
             &autostart_item,
             &check_updates,
@@ -124,7 +139,14 @@ pub fn create(app: &App) -> tauri::Result<()> {
                     }
                 }
                 _ => {
-                    if let Some(new) = id.strip_prefix(SIZE_PREFIX).and_then(Size::from_id) {
+                    if let Some(new) = id.strip_prefix(LAYER_PREFIX).and_then(Layer::from_id) {
+                        for (item, l) in layer_items.iter().zip(Layer::ALL) {
+                            let _ = item.set_checked(l == new);
+                        }
+                        if new != garlands::settings(app).layer {
+                            garlands::set_layer(app, new);
+                        }
+                    } else if let Some(new) = id.strip_prefix(SIZE_PREFIX).and_then(Size::from_id) {
                         // Exactly one size checked, also when the current one is clicked again.
                         for (item, s) in size_items.iter().zip(Size::ALL) {
                             let _ = item.set_checked(s == new);

@@ -53,11 +53,45 @@ impl Size {
     }
 }
 
+/// Where the garlands sit in the window stack (002 R6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Layer {
+    /// Above regular windows (default, 002 R6.3).
+    Top,
+    /// Above the wallpaper, below every app window.
+    Desktop,
+}
+
+impl Layer {
+    pub const ALL: [Layer; 2] = [Layer::Top, Layer::Desktop];
+    pub const DEFAULT: Layer = Layer::Top;
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Layer::Top => "top",
+            Layer::Desktop => "desktop",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Layer::Top => "On Top of Windows",
+            Layer::Desktop => "On Desktop Only",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Layer> {
+        Layer::ALL.into_iter().find(|l| l.id() == id)
+    }
+}
+
 /// Everything the app remembers between runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
     /// Garland size (001 R10).
     pub size: Size,
+    /// On top of windows or on the desktop only (002 R6).
+    pub layer: Layer,
     /// Whether the first-run "start at login" has been done (002 R1.2, R1.4).
     pub autostart_initialized: bool,
     /// Whether to check GitHub for a new version at startup (002 R2.6).
@@ -68,6 +102,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             size: Size::DEFAULT,
+            layer: Layer::DEFAULT,
             autostart_initialized: false,
             check_updates: true,
         }
@@ -88,6 +123,11 @@ impl Settings {
                 .and_then(Value::as_str)
                 .and_then(Size::from_id)
                 .unwrap_or(d.size),
+            layer: v
+                .get("layer")
+                .and_then(Value::as_str)
+                .and_then(Layer::from_id)
+                .unwrap_or(d.layer),
             autostart_initialized: v
                 .get("autostartInitialized")
                 .and_then(Value::as_bool)
@@ -102,6 +142,7 @@ impl Settings {
     pub fn to_json(self) -> String {
         let v = json!({
             "size": self.size.id(),
+            "layer": self.layer.id(),
             "autostartInitialized": self.autostart_initialized,
             "checkUpdates": self.check_updates,
         });
@@ -166,9 +207,22 @@ mod tests {
     }
 
     #[test]
+    fn layer_defaults_to_top() {
+        assert_eq!(
+            Settings::from_json(r#"{"layer":"middle"}"#).layer,
+            Layer::Top
+        );
+        assert_eq!(
+            Settings::from_json(r#"{"layer":"desktop"}"#).layer,
+            Layer::Desktop
+        );
+    }
+
+    #[test]
     fn round_trip() {
         let s = Settings {
             size: Size::Small,
+            layer: Layer::Desktop,
             autostart_initialized: true,
             check_updates: false,
         };

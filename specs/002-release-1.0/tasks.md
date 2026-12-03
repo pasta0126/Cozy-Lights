@@ -1,6 +1,8 @@
 # 002 — Release 1.0 · Tasks
 
-**Status:** Approved (2026-12-03)
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-03.
+
+**Revision 2:** T2.4 (on top / desktop only) and release candidate 2.
 **Requirements:** [requirements.md](requirements.md) · **Design:** [design.md](design.md)
 
 ## Phase 1 — Finish 001
@@ -29,6 +31,14 @@
 
 **Covers:** R2.1–R2.7, R5.1, R5.3 · **Done when:** `cargo test` passes and checklist U1–U4 pass.
 
+### T2.4 · On top or desktop only (revision 2)
+- [x] `settings.rs`: `Layer` (`top` default, `desktop`), lenient parsing + tests.
+- [x] `garlands.rs`: apply the layer at creation and on change (design §8).
+- [x] `tray.rs`: **Show Lights** submenu (*On Top of Windows* / *On Desktop Only*).
+- [x] `docs/install-notes.md`, README and CHANGELOG: the option. (Win+D note pending P3.)
+
+**Covers:** R5.4, R6.1–R6.6 · **Done when:** `cargo test` passes and checklist P1–P4 pass.
+
 ## Phase 3 — Release
 
 ### T3.1 · Release workflow
@@ -45,6 +55,9 @@
 
 ### T3.3 · Release candidate
 - [ ] Version `1.0.0-rc.1`, tag `v1.0.0-rc.1` → pre-release built by the workflow.
+
+### T3.3b · Release candidate 2 (revision 2)
+- [ ] Tag `v1.0.0-rc.2` with T2.4 → pre-release.
 
 ### ✅ Checkpoint — RC verified
 User installs the RC on Windows and macOS: 001 checklist (quick pass), checklists below, CPU measurement (001 T5.2).
@@ -68,6 +81,10 @@ User installs the RC on Windows and macOS: 001 checklist (quick pass), checklist
 | U2 | Up to date: nothing shown | R2.2 |
 | U3 | No network: nothing shown, garlands normal | R2.3, R2.5 |
 | U4 | **Check for Updates at Startup** off → no request at the next start | R2.6 |
+| P1 | *On Desktop Only*: every app window covers the garlands; the garlands still show over the bare desktop, on every monitor | R6.1, R6.2 |
+| P2 | Switching back to *On Top of Windows* puts them above windows again at once; the choice is kept after Quit + relaunch | R6.2, R6.4 |
+| P3 | *On Desktop Only* + Windows **Win+D** / macOS *Show Desktop*: note whether the garlands stay visible (document the result) | R6.6 |
+| P4 | In both placements: click-through, no focus stealing, a newly plugged-in monitor gets the current placement | R6.5 |
 
 ## Traceability
 
@@ -81,3 +98,4 @@ User installs the RC on Windows and macOS: 001 checklist (quick pass), checklist
 | R3.4 | T1.1, Checkpoint |
 | R4.1–R4.3 | T3.2 |
 | R5.1–R5.3 | T2.2, T2.3 |
+| R5.4, R6.1–R6.6 | T2.4 |

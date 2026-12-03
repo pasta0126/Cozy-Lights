@@ -1,15 +1,17 @@
 # 002 — Release 1.0 · Requirements
 
-**Status:** Approved (2026-12-03)
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-03.
+
+**Revision 2:** new R6 (lights on top of all windows, or on the desktop only), asked for after rc.1. Changed: Goal, Scope, R5. New: R6.
 **Depends on:** [001 — MVP: Top mode](../001-mvp-top-mode/) (Checkpoints 1 and 2 passed on 2026-12-03)
 
 ## Goal
 
-Ship **Cozy Lights 1.0.0** on GitHub Releases: the 001 garland, plus starting with the system, a startup check for new versions, and clear instructions for the warnings an unsigned app gets on Windows and macOS.
+Ship **Cozy Lights 1.0.0** on GitHub Releases: the 001 garland, plus starting with the system, a choice between showing the lights on top of everything or only on the desktop, a startup check for new versions, and clear instructions for the warnings an unsigned app gets on Windows and macOS.
 
 ## Scope
 
-**Included:** start with the system (on by default), update check against GitHub Releases at every start, an automated release workflow, install/first-launch documentation, version 1.0.0.
+**Included:** start with the system (on by default), on-top / desktop-only placement, update check against GitHub Releases at every start, an automated release workflow, install/first-launch documentation, version 1.0.0.
 
 **Excluded:** code signing by a recognized authority (Windows Authenticode, Apple Developer ID/notarization), app stores (Microsoft Store, Mac App Store), self-updating (download/install is done by the user), anything not listed in 001.
 
@@ -60,7 +62,21 @@ Ship **Cozy Lights 1.0.0** on GitHub Releases: the 001 garland, plus starting wi
 
 - **R5.1** 001 R9.4 ("nor connect to the network") is amended: the app SHALL make **only** the R2 version check, an HTTPS request to `api.github.com`, and only when R2.6 is on.
 - **R5.2** 001 R9.5 is amended: besides `settings.json`, the app writes the login item (macOS: a LaunchAgent in `~/Library/LaunchAgents`; Windows: a value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`). Both are in the user's scope and need no administrator rights.
+- **R5.4** 001 R2.3 ("stay above regular windows") applies only WHILE the placement is *On Top of Windows* (R6).
 - **R5.3** On macOS, the first notification may make the system ask for permission to show notifications. This is the only permission prompt the app can cause (001 R9.4).
+
+## R6 — On top or on the desktop only
+
+*As a user, I want to choose whether the lights are always visible or only decorate my desktop, so they do not cover my apps if I prefer.*
+
+- **R6.1** The system SHALL offer two placements for the garlands:
+  - **On Top of Windows**: above regular windows of other apps (001 R2.3). This is the behavior so far.
+  - **On Desktop Only**: above the wallpaper, **below every app window**, so the lights are only seen where the desktop is uncovered.
+- **R6.2** The tray menu SHALL include a **Show Lights** submenu with these two options, the current one checked. WHEN the user picks one, the system SHALL apply it immediately to the garlands on every monitor.
+- **R6.3** The default SHALL be **On Top of Windows**.
+- **R6.4** The choice SHALL be remembered across restarts, in the settings file.
+- **R6.5** In both placements, every 001 R2 rule still applies: click-through, no focus stealing, no Dock icon or taskbar button.
+- **R6.6** On Desktop Only, 001 R2.3 does not apply. The garlands MAY be hidden by OS gestures that hide or move every window to reveal the desktop (e.g. Windows **Win+D**, macOS *Show Desktop*); this is accepted and documented if it happens.
 
 ## Decisions made during review
 
@@ -70,3 +86,4 @@ Ship **Cozy Lights 1.0.0** on GitHub Releases: the 001 garland, plus starting wi
 | Signing | None on Windows; ad-hoc on macOS; self-signed rejected (no effect on SmartScreen) |
 | Start at login | On by default on first run, toggle in the tray |
 | Update notice | Notification once per start + tray item; no self-updating |
+| Placement (rev. 2) | On Top of Windows (default) or On Desktop Only, from the tray; remembered |

@@ -5,10 +5,12 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+};
 
 use crate::placement::{self, Placement};
-use crate::settings::{self, Settings, Size};
+use crate::settings::{self, Layer, Settings, Size};
 
 /// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -67,7 +69,7 @@ pub fn sync(app: &AppHandle) {
     };
     let state = app.state::<State>();
     let mut inner = state.inner.lock().unwrap();
-    let (size, paused) = (inner.settings.size, inner.paused);
+    let (size, layer, paused) = (inner.settings.size, inner.settings.layer, inner.paused);
 
     // Create or fix first, close afterwards, so there is never a moment with no window.
     let mut wanted = HashMap::new();
@@ -88,7 +90,7 @@ pub fn sync(app: &AppHandle) {
                 // New monitor, or a window closed by someone else (R7.2).
                 let label = format!("lights-top-{}", inner.next_id);
                 inner.next_id += 1;
-                match create_window(app, &label, p, size, paused) {
+                match create_window(app, &label, p, size, layer, paused) {
                     Ok(()) => {
                         inner.windows.insert(k.clone(), label);
                     }
@@ -134,6 +136,37 @@ pub fn set_size(app: &AppHandle, size: Size) {
     let _ = app.emit("garland:size", serde_json::json!({ "size": size.id() }));
 }
 
+/// Moves every garland on top of windows or to the desktop (002 R6.2).
+pub fn set_layer(app: &AppHandle, layer: Layer) {
+    update_settings(app, |s| s.layer = layer);
+    let labels: Vec<String> = {
+        let state = app.state::<State>();
+        let inner = state.inner.lock().unwrap();
+        inner.windows.values().cloned().collect()
+    };
+    for label in labels {
+        if let Some(window) = app.get_webview_window(&label) {
+            apply_layer(&window, layer);
+        }
+    }
+}
+
+/// Puts a window on top of windows or on the desktop (002 design §8).
+/// On macOS each call sets the window level, so the order matters.
+fn apply_layer(window: &WebviewWindow, layer: Layer) {
+    let result = match layer {
+        Layer::Top => window
+            .set_always_on_bottom(false)
+            .and_then(|()| window.set_always_on_top(true)), // 001 R2.3
+        Layer::Desktop => window
+            .set_always_on_top(false)
+            .and_then(|()| window.set_always_on_bottom(true)),
+    };
+    if let Err(e) = result {
+        eprintln!("cozy-lights: could not change the window layer: {e}");
+    }
+}
+
 /// Current settings.
 pub fn settings(app: &AppHandle) -> Settings {
     app.state::<State>().inner.lock().unwrap().settings
@@ -162,6 +195,7 @@ fn create_window(
     label: &str,
     p: Placement,
     size: Size,
+    layer: Layer,
     paused: bool,
 ) -> tauri::Result<()> {
     // Initial state for main.js, available before it runs.
@@ -177,7 +211,8 @@ fn create_window(
         .decorations(false) // R1.4
         .shadow(false) // R1.4
         .resizable(false)
-        .always_on_top(true) // R2.3
+        .always_on_top(layer == Layer::Top) // 001 R2.3, 002 R6
+        .always_on_bottom(layer == Layer::Desktop) // 002 R6
         .skip_taskbar(true) // R2.4 (Windows)
         .visible_on_all_workspaces(true) // R2.5
         .focused(false) // R2.2

@@ -9,8 +9,9 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 - A garland hanging in festoons along the top of **every monitor**
 - Even and odd bulbs alternate with a smooth cross-fade
 - Three sizes: Small, Medium and Large
+- On top of all windows, or on the desktop only, behind your apps
 - Transparent and click-through: it never gets in your way
-- Controlled from the menu bar (macOS) / system tray (Windows): pause, size, start at login, update check, quit
+- Controlled from the menu bar (macOS) / system tray (Windows): pause, size, on top / desktop only, start at login, update check, quit
 - Starts at login, and tells you when a new version is out
 - Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused
 - No administrator rights and no system permissions needed

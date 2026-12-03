@@ -1,6 +1,8 @@
 # 002 — Release 1.0 · Design
 
-**Status:** Approved (2026-12-03)
+**Status:** Revision 2 — approved (2026-12-03). Revision 1 approved 2026-12-03.
+
+**Revision 2:** placement on top / desktop only (new §8; §1, §4 and §7 updated).
 **Requirements:** [requirements.md](requirements.md) (approved)
 
 ## 1. Overview
@@ -11,7 +13,8 @@ lib.rs setup
  ├─ autostart.rs  tauri-plugin-autostart: enable on first run    (R1)
  ├─ updates.rs    background thread: GitHub latest release →     (R2)
  │                compare versions → notification + tray item
- └─ tray.rs       [Download Cozy Lights X.Y.Z…] · Pause · Size ▸ ·
+ ├─ garlands.rs   + placement layer: on top / desktop only        (R6)
+ └─ tray.rs       [Download Cozy Lights X.Y.Z…] · Pause · Size ▸ · Show Lights ▸ ·
                   Start at Login ✓ · Check for Updates at Startup ✓ · Quit
 ```
 
@@ -55,7 +58,7 @@ The WebView is unchanged: none of this needs JavaScript. The capability file sta
 `settings.json` (same file as 001 §13):
 
 ```json
-{ "size": "medium", "autostartInitialized": true, "checkUpdates": true }
+{ "size": "medium", "layer": "top", "autostartInitialized": true, "checkUpdates": true }
 ```
 
 `settings.rs` becomes a small struct with `serde` defaults: every missing or invalid field falls back to its default on its own (001 R10.4). Saving writes the whole struct.
@@ -94,3 +97,15 @@ Before uninstalling, turning off **Start at Login** in the tray removes the logi
 | 2 | GitHub API rate limit (60 requests/hour per IP, unauthenticated) | One request per start; failures are silent |
 | 3 | The Windows uninstaller leaves the `Run` entry if autostart was on | Documented (turn it off first); the entry points to a missing file and Windows ignores it |
 | 4 | Users on an old preview never see 1.0 announced: previews have no update check | Accepted; the previews are only on the developer's machines |
+| 5 | Desktop Only on Windows: **Win+D** may hide the garlands with every other window; a `HWND_BOTTOM` window is not a true desktop layer | Accepted (R6.6); verified in checklist P3 and documented. A true wallpaper layer (re-parenting to the shell's `WorkerW` window) is fragile across Windows versions and is not done |
+| 6 | Desktop Only on macOS: windows at a level below normal may still be shown over the desktop icons | Fine: the garlands are click-through and sit at the top edge, away from icons |
+
+## 8. Placement layer (R6)
+
+- `Layer` enum in `settings.rs`: `Top` (default) and `Desktop`; stored as `"layer": "top" | "desktop"`, lenient like the other fields.
+- Applied by `garlands.rs` to every window, both when it is created and when the choice changes:
+  - **Top:** `set_always_on_bottom(false)`, then `set_always_on_top(true)` (macOS floating level; Windows `HWND_TOPMOST`).
+  - **Desktop:** `set_always_on_top(false)`, then `set_always_on_bottom(true)` (macOS: level *below normal*, under every app window but above the wallpaper; Windows: the window is kept at `HWND_BOTTOM` of the z-order).
+  - The order matters on macOS: each call sets the window level, so the last one wins.
+- The builder no longer sets `always_on_top(true)` unconditionally; new windows (a monitor plugged in) get the current layer.
+- Nothing changes in the WebView. The animation keeps running while covered; its cost is already low (the loop sleeps during holds).

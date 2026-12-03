@@ -28,6 +28,10 @@ The garlands appear at the top of every monitor; the icon is in the system tray 
 
 The icon is in the menu bar; there is no Dock icon.
 
+### On top or on the desktop only
+
+By default the lights stay **on top of all windows**. To see them only on the bare desktop, behind your apps, choose **Show Lights → On Desktop Only** in the menu. The choice is remembered.
+
 ### Start at Login
 
 It is turned on the first time you run the app. Turn it off from the menu (**Start at Login**), or in:
