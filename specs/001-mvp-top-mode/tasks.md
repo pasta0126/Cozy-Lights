@@ -1,7 +1,9 @@
 # 001 — MVP: Top mode · Tasks
 
-**Status:** Approved (2026-12-02)
-**Requirements:** [requirements.md](requirements.md) (approved) · **Design:** [design.md](design.md) (approved)
+**Status:** Revision 2 — pending approval (2026-12-03). Revision 1 approved 2026-12-02.
+**Requirements:** [requirements.md](requirements.md) (rev. 2) · **Design:** [design.md](design.md) (rev. 2)
+
+**Revision 2:** new Phase 2b (every monitor, sizes, the mixed-scaling fix); Phase 3 rewritten for the even/odd alternating animation; T4.1 merged into T2.6; checklist items added for monitors and sizes.
 
 ## How to use this plan
 
@@ -102,33 +104,64 @@ User tests the CI build on the Windows PC and the local build on the Mac. If any
 
 **Phase 2 notes (2026-12-03):** the cable is drawn as one quadratic Bézier per arc (exactly the design §3 parabola: control point at the middle, `2·sag` below the anchors). Bulb dimensions and colors also live in `CONFIG`. Verified in a headless Chrome screenshot at 2× (1512 px wide, dark and light backgrounds); still pending: real check in the app on Retina and on Windows at 100%/150%.
 
+**Preview 2 feedback (Windows, 3 monitors, 2026-12-03):** the garland works but appears only on the primary monitor and spills onto the next one (mixed scaling, design risk 7); it is too big for the user's taste; no animation yet (expected: Phase 3). Led to revision 2 of the spec.
+
+---
+
+## Phase 2b — Every monitor and sizes (revision 2)
+
+### T2.5 · Mixed-scaling placement fix
+- [ ] `placement.rs`: compute the placement **for a given monitor** (not only the primary one).
+- [ ] `apply`: `set_position` first, then `set_size`; read back `outer_size()` and set the size again if it differs (design §2, risk 7).
+
+**Covers:** R1.6 · **Done when:** on the Windows PC with mixed scaling, every garland ends exactly at its monitor's right edge.
+
+### T2.6 · One garland per monitor + monitor watcher
+- [ ] `garlands.rs`: registry `monitor identity → window label`; create one `lights-top-<n>` window per monitor at startup (window properties unchanged from T1.1–T1.3).
+- [ ] Watcher thread, every 1 s: create windows for new monitors, close windows of removed monitors, re-place windows whose work area or scale changed; recreate windows closed by anyone else (design §2).
+- [ ] Remove the `WindowEvent::Destroyed → exit` handler: the app now exits only via *Quit* (R7.2 rev. 2).
+- [ ] Empty or failing monitor list → leave the current windows alone.
+
+**Covers:** R1.1–R1.3, R7.1, R7.2 · **Done when:** checklist items M11–M12 and W11–W13 pass.
+
+### T2.7 · Garland sizes + settings file
+- [ ] `config.js`: `SIZES` and `scaledConfig(config, size)`; `main.js` reads `window.__COZY__.size` and listens to `garland:size` (re-prepares the renderer, recomputes the layout).
+- [ ] `settings.rs`: `Size` enum with `factor()`, load/save `settings.json` in `app_config_dir()`; default Medium; invalid file → default, no error.
+- [ ] Windows get their height from the size; new windows receive the initial state through an initialization script (`window.__COZY__`).
+- [ ] `tray.rs`: **Size** submenu (Small / Medium / Large check items); on pick: save, update checks, resize all windows, emit `garland:size`.
+- [ ] Tests: `tests/config.test.js` — scaled lengths, unscaled `bulbsPerArc`/`maxFps`/palette, vertical budget and arc counts per size (13/9/6 at 1920 px), and the factors and base strip height in `settings.rs`/`placement.rs` match `config.js`.
+
+**Covers:** R5.2, R9.5, R10.1–R10.4 · **Done when:** `npm test` passes, and changing the size from the tray applies to every monitor at once and survives a restart (checklist M13, W14).
+
 ### ✅ Checkpoint 2 — Look and density
-User reviews the garland on both platforms and decides the **bulbs per arc** (R3.5) and, if needed, arc width/sag. Values are updated in `CONFIG` and in `requirements.md`.
+User reviews the garland on every monitor and both platforms, in the three sizes, and decides the **bulbs per arc** (R3.5) and, if needed, the size factors. Values are updated in `CONFIG` and in the spec. A new GitHub pre-release is published for this review.
 
 ---
 
 ## Phase 3 — Animation
 
-### T3.1 · Twinkle logic (`twinkle.js`) + tests
-- [ ] Pure functions: `createTwinkleState(count, rng)`, `stepTwinkle(state, now, dt, { paused })`, following design §5 (random on/off durations, eased brightness, minimum lit).
-- [ ] Injectable random generator, for deterministic tests.
-- [ ] `tests/twinkle.test.js`:
-  - ≥ 50% lit (`on`) after every step across 10,000 simulated steps;
-  - brightness always within [0,1] and changing smoothly (no jumps larger than the easing allows);
-  - when paused, every bulb ends fully lit and the state reports `settled = true`.
+### T3.1 · Alternating animation logic (`animation.js`) + tests
+- [ ] `CONFIG.animation = { hold, fade, dim }` (design §5).
+- [ ] Pure functions: `phase(t, cfg)`, `brightness(index, t, cfg)`, and the pause blend (`pausedBrightness(index, t, pausedAt, cfg)`, `isSettled(...)`), plus `nextChangeAt(t, cfg)` (when the next fade starts, for the idle wait).
+- [ ] `tests/animation.test.js`:
+  - even and odd brightness always add up to `1 + dim` (complementary, R4.2), sampled over several cycles;
+  - brightness always within [dim, 1], and continuous (no jump larger than the slope allows between close samples);
+  - constant during holds; one full cycle lasts `2·(hold + fade)`;
+  - pause: brightness reaches 1 for every bulb after `fade` and stays there; settled reported.
 
-**Covers:** R4.1, R4.2, R4.4 · **Done when:** `npm test` passes.
+**Covers:** R4.1, R4.2, R4.4, R4.5 · **Done when:** `npm test` passes.
 
 ### T3.2 · Animation loop
-- [ ] `requestAnimationFrame` loop capped at `CONFIG.maxFps` (frames arriving early are skipped).
+- [ ] `requestAnimationFrame` loop capped at `CONFIG.maxFps` (frames arriving early are skipped), driven by `Date.now()` so every monitor is in sync.
+- [ ] Draws only while fading; during holds it sleeps (`setTimeout`) until `nextChangeAt`.
 - [ ] Each frame: `clearRect` → cached cable → bulbs with their brightness.
 
-**Covers:** R4.1, R6.1 · **Done when:** the garland twinkles smoothly and the measured frame rate is ≤ 30 fps.
+**Covers:** R4.1, R4.5, R6.1 · **Done when:** the garland alternates smoothly, the measured frame rate is ≤ 30 fps, and nothing is drawn during holds.
 
 ### T3.3 · Pause / resume
 - [ ] Tray: add **Pause Animation** / **Resume Animation** (label toggles) above *Quit*, with a separator.
 - [ ] Rust emits `animation:paused { paused }` to the window; `main.js` listens via `window.__TAURI__.event.listen`.
-- [ ] When paused: bulbs ease to fully lit, then the loop **stops**; resuming restarts it.
+- [ ] When paused: bulbs ease to fully lit, then the loop **stops**; resuming restarts it. New windows (a monitor plugged in while paused) start paused (`window.__COZY__.paused`).
 
 **Covers:** R4.4, R5.2, R6.2 · **Done when:** after pausing, no frames are drawn (verified with a frame counter in dev builds) until resume or resize.
 
@@ -136,10 +169,10 @@ User reviews the garland on both platforms and decides the **bulbs per arc** (R3
 
 ## Phase 4 — Robustness
 
-### T4.1 · Monitor watcher
-- [ ] Thread in `placement.rs` polling the primary monitor every 1 s (position, size, work area, scale); reposition/resize the window on change.
+### T4.1 · ~~Monitor watcher~~ → merged into T2.6 (revision 2)
+- [ ] Verify: changing the resolution, the scaling, or the macOS Dock/menu bar visibility (or the Windows taskbar position) re-lays out the affected garland within 2 s.
 
-**Covers:** R7.1 · **Done when:** changing the resolution, the scaling, or the macOS Dock/menu bar visibility (or the Windows taskbar position) re-lays out the garland within 2 s.
+**Covers:** R7.1
 
 ### T4.2 · Scale changes in the WebView
 - [ ] Detect `devicePixelRatio` changes → `renderer.prepare()` again, resize the canvas, rebuild the cable cache.
@@ -191,6 +224,9 @@ User accepts the MVP; spec 001 is closed and specs for feature 002 begin.
 | M8 | Crisp on Retina | R1.5 |
 | M9 | The `.dmg` app runs from `~/Applications` and from Downloads without an admin password; no permission prompts | R9.1, R9.2, R9.4 |
 | M10 | *Quit* leaves no process running | R5.3, R7.2 |
+| M11 | With an external display: a garland on each display, each within its own display | R1.1, R1.6 |
+| M12 | Plugging/unplugging a display adds/removes its garland within 2 s | R7.1 |
+| M13 | Size Small/Medium/Large applies to every display at once and is kept after Quit + relaunch | R10 |
 
 ### Windows
 | # | Check | Req. |
@@ -205,12 +241,16 @@ User accepts the MVP; spec 001 is closed and specs for feature 002 begin.
 | W8 | The installer runs without a UAC prompt and installs into `%LOCALAPPDATA%` | R9.1, R9.3 |
 | W9 | The portable `.exe` runs without installing anything | R9.3 |
 | W10 | *Quit* leaves no process running (Task Manager) | R5.3, R7.2 |
+| W11 | Three monitors with mixed scaling: a garland on each, none spilling onto a neighbor | R1.1, R1.6 |
+| W12 | Plugging/unplugging a monitor or changing its scaling adds/removes/re-lays out its garland within 2 s | R7.1 |
+| W13 | Taskbar on a secondary monitor: that garland sits below it if docked at the top | R1.3 |
+| W14 | Size Small/Medium/Large applies to every monitor at once and is kept after Quit + relaunch (also with the portable `.exe`) | R10 |
 
 ### Performance (record results here)
-| Platform | Machine | Avg. CPU (running) | Avg. CPU (paused) | Date |
-|----------|---------|--------------------|-------------------|------|
-| macOS    |         |                    |                   |      |
-| Windows  |         |                    |                   |      |
+| Platform | Machine | Monitors | Avg. CPU (running) | Avg. CPU (paused) | Date |
+|----------|---------|----------|--------------------|-------------------|------|
+| macOS    |         |          |                    |                   |      |
+| Windows  |         |          |                    |                   |      |
 
 ---
 
@@ -218,25 +258,29 @@ User accepts the MVP; spec 001 is closed and specs for feature 002 begin.
 
 | Requirement | Tasks |
 |-------------|-------|
-| R1.1 | T1.2, T2.4 |
-| R1.2, R1.3 | T1.2 |
+| R1.1 | T1.2, T2.4, T2.6 |
+| R1.2, R1.3 | T1.2, T2.6 |
 | R1.4 | T1.1 |
 | R1.5 | T2.3, T2.4, T4.2 |
+| R1.6 | T2.5 |
 | R2.1, R2.2, R2.4, R2.6 | T1.3 |
 | R2.3, R2.5 | T1.1 |
 | R3.2–R3.4 | T2.2, T2.4 |
-| R3.5, R3.6 | T2.1, T2.2, Checkpoint 2 |
+| R3.5, R3.6 | T2.1, T2.2, T2.7, Checkpoint 2 |
 | R4.1 | T3.1, T3.2 |
 | R4.2 | T3.1 |
+| R4.5 | T3.1, T3.2 |
 | R4.3 | T2.2 |
 | R4.4 | T3.1, T3.3 |
 | R5.1, R5.3 | T1.4 |
-| R5.2 | T3.3 |
+| R5.2 | T2.7, T3.3 |
 | R6.1 | T3.2 |
 | R6.2 | T3.3 |
 | R6.3 | T5.2 |
-| R7.1 | T4.1, T4.2 |
-| R7.2 | T1.4 |
+| R7.1 | T2.6, T4.1, T4.2 |
+| R7.2 | T1.4, T2.6 |
 | R8.1 | T2.3 |
 | R9.1–R9.3, R9.5 | T0.2, T5.1, T5.3 |
 | R9.4 | T5.2 (checklist M9) |
+| R9.5 | T2.7 |
+| R10.1–R10.4 | T2.7 |

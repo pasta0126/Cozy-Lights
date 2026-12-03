@@ -41,10 +41,10 @@ A lightweight desktop app that decorates the screen with a garland of animated h
 
 | Phase | Content |
 |-------|---------|
-| 001   | MVP: Top mode (top-edge festoons) on the primary monitor, twinkling, tray menu |
+| 001   | MVP: Top mode (top-edge festoons) on every monitor, three sizes, even/odd alternating animation, tray menu |
 | 002   | Bulbs from user-supplied images (styles) |
-| 003   | Full mode (all edges) and multiple monitors |
-| 004   | Animation patterns and speed |
-| 005   | Persistent preferences, launch at login |
+| 003   | Full mode (all edges) |
+| 004   | More animation patterns (e.g. random twinkle, chase) and speed |
+| 005   | Other persistent preferences, launch at login |
 | 006   | Sound |
 | 007   | Packaging, code signing and distribution |
