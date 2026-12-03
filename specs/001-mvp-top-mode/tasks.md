@@ -22,11 +22,11 @@
 **Covers:** — (enabler) · **Done when:** `npm run dev` compiles and starts without errors on macOS.
 
 ### T0.2 · CI workflow (GitHub Actions)
-- [ ] `.github/workflows/build.yml`, triggered on push to `main`, on pull requests and manually.
-- [ ] Job `test` (ubuntu): `npm ci && npm test`.
-- [ ] Job `build-macos` (macos): universal build (`--target universal-apple-darwin`) → uploads the `.dmg` as an artifact.
-- [ ] Job `build-windows` (windows): NSIS build → uploads the installer **and** the raw `.exe` (portable) as artifacts.
-- [ ] Rust and npm caches to keep builds fast.
+- [x] `.github/workflows/build.yml`, triggered on push to `main`, on pull requests and manually.
+- [x] Job `test` (ubuntu): `npm ci && npm test`.
+- [x] Job `build-macos` (macos): universal build (`--target universal-apple-darwin`) → uploads the `.dmg` as an artifact.
+- [x] Job `build-windows` (windows): NSIS build → uploads the installer **and** the raw `.exe` (portable) as artifacts.
+- [x] Rust and npm caches to keep builds fast.
 
 **Covers:** R9.2, R9.3 (build side) · **Done when:** a push produces the three artifacts, downloadable from the Actions run.
 
@@ -71,13 +71,13 @@ User tests the CI build on the Windows PC and the local build on the Mac. If any
 ## Phase 2 — Garland rendering
 
 ### T2.1 · Parameters
-- [ ] `src/config.js` with the `CONFIG` object from design §3 (strip height, arc width, sag, anchor Y, bulbs per arc, cable width, max fps) and the color palette.
+- [x] `src/config.js` with the `CONFIG` object from design §3 (strip height, arc width, sag, anchor Y, bulbs per arc, cable width, max fps) and the color palette.
 
 **Covers:** R3.5, R3.6 · **Done when:** every geometry/animation value is read from `CONFIG`, with no magic numbers elsewhere.
 
 ### T2.2 · Geometry (`garland.js`) + tests
-- [ ] Pure function `layoutGarland(width, config)` → `{ arcs, anchors, bulbs }` following design §3 (parabola, `round(W/arcWidth)` arcs, bulbs at `t_k = (k+0.5)/m`, angle from slope, cyclic colors).
-- [ ] `tests/garland.test.js`:
+- [x] Pure function `layoutGarland(width, config)` → `{ arcs, anchors, bulbs }` following design §3 (parabola, `round(W/arcWidth)` arcs, bulbs at `t_k = (k+0.5)/m`, angle from slope, cyclic colors).
+- [x] `tests/garland.test.js`:
   - arc count and equal widths for `W` = 300, 1280, 1512, 1920, 2560, 3840;
   - anchors at `x = 0` and `x = W`;
   - bulbs symmetric within each arc; middle bulbs nearly horizontal, outer ones tilted with opposite signs;
@@ -87,18 +87,20 @@ User tests the CI build on the Windows PC and the local build on the Mac. If any
 **Covers:** R3.2, R3.3, R3.4, R3.5, R3.6, R4.3 · **Done when:** `npm test` passes.
 
 ### T2.3 · Bulb renderer (`bulbs.js`)
-- [ ] The `BulbRenderer` contract from design §4, documented with JSDoc.
-- [ ] `ProceduralBulbRenderer`: pre-renders an *off* and an *on* sprite per color (socket, glass, radial gradient, glow) at the current `devicePixelRatio`.
-- [ ] `draw(ctx, colorIndex, brightness)` = off sprite + on sprite with `globalAlpha = brightness`.
+- [x] The `BulbRenderer` contract from design §4, documented with JSDoc.
+- [x] `ProceduralBulbRenderer`: pre-renders an *off* and an *on* sprite per color (socket, glass, radial gradient, glow) at the current `devicePixelRatio`.
+- [x] `draw(ctx, colorIndex, brightness)` = off sprite + on sprite with `globalAlpha = brightness`.
 
 **Covers:** R8.1, R1.5 · **Done when:** nothing outside `bulbs.js` knows how a bulb is drawn.
 
 ### T2.4 · Static garland on screen
-- [ ] `main.js`: size the canvas to `innerWidth × devicePixelRatio`; compute the layout; cache the cable in an offscreen canvas; draw all bulbs lit.
-- [ ] Recompute the layout and cable cache on `resize`.
-- [ ] Remove the spike's test drawing.
+- [x] `main.js`: size the canvas to `innerWidth × devicePixelRatio`; compute the layout; cache the cable in an offscreen canvas; draw all bulbs lit.
+- [x] Recompute the layout and cable cache on `resize`.
+- [x] Remove the spike's test drawing.
 
 **Covers:** R1.1, R1.5, R3.2–R3.4 · **Done when:** the garland matches the sketch and looks crisp on Retina and on Windows at 100%/150% scaling.
+
+**Phase 2 notes (2026-12-03):** the cable is drawn as one quadratic Bézier per arc (exactly the design §3 parabola: control point at the middle, `2·sag` below the anchors). Bulb dimensions and colors also live in `CONFIG`. Verified in a headless Chrome screenshot at 2× (1512 px wide, dark and light backgrounds); still pending: real check in the app on Retina and on Windows at 100%/150%.
 
 ### ✅ Checkpoint 2 — Look and density
 User reviews the garland on both platforms and decides the **bulbs per arc** (R3.5) and, if needed, arc width/sag. Values are updated in `CONFIG` and in `requirements.md`.
