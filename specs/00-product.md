@@ -51,3 +51,4 @@ Renumbered on 2026-12-03 when 002 became the 1.0 release. Spec 001 uses the old 
 | 006   | Other persistent preferences |
 | 007   | Sound |
 | 008   | Code signing and app stores |
+| 009   | About window (version, links, support) |

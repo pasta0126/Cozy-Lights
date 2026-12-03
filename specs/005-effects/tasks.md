@@ -1,19 +1,19 @@
 # 005 — Light effects · Tasks
 
-**Status:** In review (2026-12-03)
+**Status:** Approved (2026-12-03)
 
 ### T1 · `effects.js` + tests
-- [ ] The eight effects, Cycle All and Shuffle as pure functions (design §1–2); `tests/effects.test.js` (design §6).
+- [x] The eight effects, Cycle All and Shuffle as pure functions (design §1–2); `tests/effects.test.js` (design §6).
 
 **Covers:** R1, R1.2, R2.1, R2.2, R2.5
 
 ### T2 · Settings, tray, loop
-- [ ] `Effect` in `settings.rs` + tray submenu; `main.js` uses the active effect, smooth switching, sleeping when possible.
+- [x] `Effect` in `settings.rs` + tray submenu; `main.js` uses the active effect, smooth switching, sleeping when possible.
 
 **Covers:** R1.1, R1.3, R2.3, R2.4, R3.1
 
 ### T3 · Release 1.2.0
-- [ ] Headless captures (a short GIF per effect), then publish `v1.2.0` directly (no RCs); the user checks the published release.
+- [x] Headless captures (a sheet of every effect at three moments), then publish `v1.2.0` directly (no RCs); the user checks the published release.
 
 ## Checklist
 

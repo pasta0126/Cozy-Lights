@@ -1,6 +1,6 @@
 # 005 — Light effects (programs) · Requirements
 
-**Status:** In review (2026-12-03)
+**Status:** Approved (2026-12-03)
 **Builds on:** 001, 004, 006. Planned for **1.2.0**.
 
 ## Goal

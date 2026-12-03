@@ -1,7 +1,7 @@
 # 005 — Light effects · Design
 
-**Status:** In review (2026-12-03)
-**Requirements:** [requirements.md](requirements.md) (in review)
+**Status:** Approved (2026-12-03)
+**Requirements:** [requirements.md](requirements.md) (approved)
 
 ## 1. Effects are pure functions of time
 

@@ -1,10 +1,11 @@
 // Entry point: canvas sizing, layout, animation loop and events from the tray
 // (001 design §5, §6, §13; 004 design §3, §4; 006 design §2).
 
-import { CONFIG, appearanceConfig, normalizeAppearance } from './config.js';
+import { CONFIG, SWITCH_FADE, appearanceConfig, normalizeAppearance } from './config.js';
 import { layoutGarland, layoutFrame } from './garland.js';
 import { ProceduralBulbRenderer } from './bulbs.js';
-import { brightness, isHolding, nextChangeAt, transition, isSettled } from './animation.js';
+import { ease } from './animation.js';
+import { EFFECTS } from './effects.js';
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('garland'));
 const ctx = canvas.getContext('2d');
@@ -24,9 +25,10 @@ let layout = null;
 /** Pre-rendered cable layer, regenerated only on relayout. */
 let cableLayer = null;
 
-/** Pause/resume or speed change in progress: per-bulb brightness when it started. */
+/** Pause/resume, speed or effect change in progress: per-bulb brightness when it started. */
 let fadeFrom = null;
 let fadeStart = 0;
+let fadeDuration = 1000;
 
 let rafId = 0;
 let timerId = 0;
@@ -105,11 +107,17 @@ function renderCable({ cable, hooks }) {
   return layer;
 }
 
-/** Brightness of bulb i at time t, including a pause/resume or speed transition. */
+/** The active effect (005) and its context. */
+function effect() {
+  return EFFECTS[config.effect] ?? EFFECTS.alternate;
+}
+
+/** Brightness of bulb i at time t, including a pause, speed or effect transition. */
 function bulbBrightness(i, t) {
-  const live = paused ? 1 : brightness(i, t, config.animation);
+  const live = paused ? 1 : effect().brightness(i, layout.bulbs.length, t, config.animation);
   if (!fadeFrom) return live;
-  return transition(fadeFrom[i] ?? 1, live, t, fadeStart, config.animation);
+  const from = fadeFrom[i] ?? 1;
+  return from + (live - from) * ease((t - fadeStart) / fadeDuration);
 }
 
 /** Draws one frame. Only the edge bands are cleared and redrawn (004 design §3). */
@@ -141,15 +149,18 @@ function schedule() {
   clearTimeout(timerId);
   rafId = timerId = 0;
   if (!layout) return;
-  const anim = config.animation;
   const t = Date.now();
-  if (fadeFrom && isSettled(t, fadeStart, anim)) fadeFrom = null;
+  if (fadeFrom && t - fadeStart >= fadeDuration) fadeFrom = null;
   if (fadeFrom) {
     rafId = requestAnimationFrame(tick);
-  } else if (paused) {
-    // Settled and fully lit: no more frames until resume or resize (001 R6.2).
-  } else if (isHolding(t, anim)) {
-    timerId = setTimeout(() => (rafId = requestAnimationFrame(tick)), nextChangeAt(t, anim) - t);
+    return;
+  }
+  if (paused) return; // settled and fully lit: no frames until resume or resize (001 R6.2)
+  const next = effect().nextChangeAt(t, config.animation);
+  if (next === Infinity) return; // Steady: nothing changes
+  if (next - t > frameInterval) {
+    // Alternate holding still: sleep until the next fade (001 R6).
+    timerId = setTimeout(() => (rafId = requestAnimationFrame(tick)), next - t);
   } else {
     rafId = requestAnimationFrame(tick);
   }
@@ -168,16 +179,17 @@ function tick(now) {
 }
 
 /** Starts a smooth transition from the current brightness of every bulb. */
-function startTransition() {
+function startTransition(duration) {
   const t = Date.now();
   fadeFrom = layout ? layout.bulbs.map((_, i) => bulbBrightness(i, t)) : null;
   fadeStart = t;
+  fadeDuration = duration;
 }
 
 /** Pause or resume: fade from the current brightness to the new target (001 R4.4). */
 function setPaused(value) {
   if (value === paused) return;
-  startTransition();
+  startTransition(config.animation.fade);
   paused = value;
   schedule();
 }
@@ -189,9 +201,9 @@ function setAppearance(next) {
   const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow'].some((k) => prev[k] !== appearance[k]);
   if (geometryOrSprites) {
     relayout();
-  } else if (prev.speed !== appearance.speed) {
-    // Smoothly into the new rhythm (006 R3.2): blend over the new fade time.
-    startTransition();
+  } else if (prev.speed !== appearance.speed || prev.effect !== appearance.effect) {
+    // Smoothly into the new rhythm or effect (006 R3.2, 005 R1.1).
+    startTransition(SWITCH_FADE);
     config = appearanceConfig(CONFIG, appearance);
     schedule();
   }

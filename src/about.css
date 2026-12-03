@@ -1,0 +1,165 @@
+/* About window (009 design §2): a cute, Christmassy card. The window itself is
+   transparent; the card draws the rounded corners and the shadow. */
+:root {
+  --night-1: #13203a;
+  --night-2: #243b63;
+  --text: #fff6e6;
+  --muted: #c9d3e6;
+  --warm: #ffe2a8;
+  --red: #ff5a52;
+  --green: #4fd078;
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body { padding: 10px; box-sizing: border-box; }
+
+.card {
+  position: relative;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  color: var(--text);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 226, 168, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--night-1), var(--night-2));
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+#snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+header {
+  position: relative;
+  height: 58px;
+  flex: none;
+}
+
+#mini-garland {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 26px;
+  padding: 0;
+  cursor: pointer;
+}
+.close:hover { background: var(--red); }
+
+.content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 26px;
+  text-align: center;
+}
+
+.icon {
+  margin-top: 2px;
+  filter: drop-shadow(0 0 14px rgba(255, 226, 168, 0.45));
+}
+
+h1 {
+  margin: 8px 0 0;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, var(--red), var(--warm) 50%, var(--green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.version {
+  margin: 2px 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.text strong { color: var(--warm); font-weight: 600; }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 6px;
+}
+
+.links button, .done {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.links button:hover, .done:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+.links .coffee { background: #ffdd57; color: #3b2a00; font-weight: 600; }
+.links .coffee:hover { background: #ffe57f; }
+
+.fallback { font-size: 11px; color: var(--muted); margin: 4px 0; }
+.fallback input {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: none;
+  padding: 4px 6px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.done { margin-top: auto; margin-bottom: 6px; }
+
+footer {
+  position: relative;
+  flex: none;
+  padding: 8px 0 12px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .links button, .done { transition: none; }
+}

@@ -126,6 +126,22 @@ choice_enum! {
     }
 }
 
+choice_enum! {
+    /// Light effect / program (005 R1).
+    pub enum Effect {
+        Alternate => "alternate", "Alternate",
+        Twinkle => "twinkle", "Twinkle",
+        Chase => "chase", "Chase",
+        Waves => "waves", "Waves",
+        Breathe => "breathe", "Breathe",
+        BreatheFlash => "breathe-flash", "Breathe & Flash",
+        Fill => "fill", "Fill",
+        Steady => "steady", "Steady",
+        Cycle => "cycle", "Cycle All",
+        Shuffle => "shuffle", "Shuffle",
+    }
+}
+
 /// Everything the app remembers between runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
@@ -136,6 +152,7 @@ pub struct Settings {
     pub bulbs_per_arc: BulbsPerArc,
     pub speed: Speed,
     pub glow: Glow,
+    pub effect: Effect,
     /// Whether the first-run "start at login" has been done (002 R1.2, R1.4).
     pub autostart_initialized: bool,
     /// Whether to check GitHub for a new version at startup (002 R2.6).
@@ -153,6 +170,7 @@ impl Default for Settings {
             bulbs_per_arc: BulbsPerArc::Four,
             speed: Speed::Normal,
             glow: Glow::Normal,
+            effect: Effect::Alternate,
             autostart_initialized: false,
             check_updates: true,
         }
@@ -186,6 +204,7 @@ impl Settings {
                 .unwrap_or(d.bulbs_per_arc),
             speed: choice(&v, "speed", d.speed),
             glow: choice(&v, "glow", d.glow),
+            effect: choice(&v, "effect", d.effect),
             autostart_initialized: v
                 .get("autostartInitialized")
                 .and_then(Value::as_bool)
@@ -206,6 +225,7 @@ impl Settings {
             "bulbsPerArc": self.bulbs_per_arc.count(),
             "speed": self.speed.id(),
             "glow": self.glow.id(),
+            "effect": self.effect.id(),
         })
     }
 
@@ -309,6 +329,7 @@ mod tests {
             bulbs_per_arc: BulbsPerArc::Three,
             speed: Speed::Fast,
             glow: Glow::Strong,
+            effect: Effect::BreatheFlash,
             autostart_initialized: true,
             check_updates: false,
         };

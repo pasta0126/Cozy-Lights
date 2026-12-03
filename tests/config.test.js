@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CONFIG, SIZES, DEFAULT_SIZE, scaledConfig, bulbHeight, appearanceConfig, normalizeAppearance,
-  DEFAULT_APPEARANCE, THEMES, BULBS_PER_ARC, SPEEDS, GLOWS, MODES,
+  DEFAULT_APPEARANCE, THEMES, BULBS_PER_ARC, SPEEDS, GLOWS, MODES, EFFECT_NAMES,
 } from '../src/config.js';
 import { layoutGarland } from '../src/garland.js';
 
@@ -67,8 +67,9 @@ test('appearanceConfig with defaults is the 1.0 look (006 R5.2)', () => {
   const c = appearanceConfig(CONFIG, {});
   assert.deepEqual(c.palette, CONFIG.palette);
   assert.equal(c.bulbsPerArc, CONFIG.bulbsPerArc);
-  assert.deepEqual(c.animation, CONFIG.animation);
+  assert.deepEqual(c.animation, { ...CONFIG.animation, factor: 1 });
   assert.equal(c.glow, 1);
+  assert.equal(c.effect, 'alternate');
   assert.equal(c.arcWidth, scaledConfig(CONFIG, 'medium').arcWidth);
 });
 
@@ -90,4 +91,5 @@ test('appearance ids match settings.rs (006 design §1)', () => {
   assert.deepEqual(ids('BulbsPerArc').map(Number).sort(), [...BULBS_PER_ARC].sort());
   assert.deepEqual(ids('Speed').sort(), Object.keys(SPEEDS).sort());
   assert.deepEqual(ids('Glow').sort(), Object.keys(GLOWS).sort());
+  assert.deepEqual(ids('Effect').sort(), [...EFFECT_NAMES].sort());
 });

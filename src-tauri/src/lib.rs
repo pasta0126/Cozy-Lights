@@ -1,5 +1,6 @@
 //! Cozy Lights — Tauri application entry point.
 
+mod about;
 mod autostart;
 mod garlands;
 mod placement;
@@ -19,6 +20,7 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![about::open_link])
         .setup(|app| {
             // 001 R2.4 (macOS): no Dock icon, no app menu, not listed in Cmd+Tab.
             #[cfg(target_os = "macos")]

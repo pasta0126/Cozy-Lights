@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Cozy Lights</title>
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+  <main class="card">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <header data-tauri-drag-region>
+      <canvas id="mini-garland" aria-hidden="true"></canvas>
+      <button id="close" class="close" title="Close (Esc)" aria-label="Close">×</button>
+    </header>
+
+    <section class="content">
+      <img class="icon" src="assets/icon.png" alt="" width="84" height="84">
+      <h1>Cozy Lights</h1>
+      <p id="version" class="version">&nbsp;</p>
+
+      <p class="text">Cozy Lights hangs a little string of holiday lights on your screen while you work. It never gets in your way: clicks go right through it.</p>
+      <p class="text">I'm <strong>pasta0126</strong>, a developer from Barcelona who loves turning ideas into small tools you can click, explore and hopefully enjoy. If these lights make your days a little cozier, you can buy me a coffee ☕</p>
+
+      <nav class="links">
+        <button data-link="github">GitHub</button>
+        <button data-link="issues">Suggestions &amp; bugs</button>
+        <button data-link="coffee" class="coffee">Buy me a coffee ☕</button>
+      </nav>
+      <p id="fallback" class="fallback" hidden>Couldn't open the browser. Copy this address: <input id="fallback-url" readonly></p>
+
+      <button id="done" class="done">Close</button>
+    </section>
+
+    <footer>MIT License · Made with ♥ in Barcelona</footer>
+  </main>
+  <script type="module" src="about.js"></script>
+</body>
+</html>

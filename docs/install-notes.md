@@ -30,7 +30,7 @@ The icon is in the menu bar; there is no Dock icon.
 
 ### The menu
 
-Everything is in the menu bar (macOS) / tray (Windows) icon: **Pause Animation**, **Size**, **Edges** (top only or all four edges), **Show Lights** (on top or desktop only), **Colors**, **Bulbs per Arc**, **Speed**, **Glow**, **Start at Login**, **Check for Updates at Startup** and **Quit**. Every choice is remembered.
+Everything is in the menu bar (macOS) / tray (Windows) icon: **Pause Animation**, **Effect** (the light program), **Size**, **Edges** (top only or all four edges), **Show Lights** (on top or desktop only), **Colors**, **Bulbs per Arc**, **Speed**, **Glow**, **Start at Login**, **Check for Updates at Startup**, **About Cozy Lights…** and **Quit**. Every choice is remembered.
 
 ### On top or on the desktop only
 

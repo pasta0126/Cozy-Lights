@@ -2,6 +2,12 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.2.0] - 2026-12-03
+
+- **Effects:** like real holiday lights, choose a light program from the menu (**Effect**): Alternate (as before), Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill and Steady, or let them play one after another with **Cycle All** or **Shuffle**. Switching blends smoothly; **Speed** applies to every effect.
+- **About Cozy Lights…** in the menu: version, a few words about the app and links to GitHub, suggestions & bugs and Buy me a coffee.
+- Issue templates for suggestions and bug reports on GitHub.
+
 ## [1.1.0] - 2026-12-03
 
 - **All Edges:** the garland can now run along all four edges of every monitor, like a frame, with the bulbs pointing inward (menu **Edges → All Edges**).

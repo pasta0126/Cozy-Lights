@@ -67,12 +67,23 @@ export const THEMES = {
 /** Bulbs per arc choices (006 R2). Must match `BulbsPerArc` in settings.rs. */
 export const BULBS_PER_ARC = [3, 4, 5, 6];
 
-/** Animation speeds in ms (006 R3). Ids must match `Speed` in settings.rs. */
+/**
+ * Animation speeds (006 R3, 005 R2.1). Ids must match `Speed` in settings.rs.
+ * hold/fade (ms) are the Alternate timings; factor scales time for the other effects.
+ */
 export const SPEEDS = {
-  slow: { hold: 4000, fade: 1500 },
-  normal: { hold: 2000, fade: 1000 },
-  fast: { hold: 1000, fade: 500 },
+  slow: { hold: 4000, fade: 1500, factor: 0.5 },
+  normal: { hold: 2000, fade: 1000, factor: 1 },
+  fast: { hold: 1000, fade: 500, factor: 2 },
 };
+
+/** Light effects (005 R1). Ids must match `Effect` in settings.rs and EFFECTS in effects.js. */
+export const EFFECT_NAMES = [
+  'alternate', 'twinkle', 'chase', 'waves', 'breathe', 'breathe-flash', 'fill', 'steady', 'cycle', 'shuffle',
+];
+
+/** Duration of the blend when switching effects, pausing or changing speed (ms). */
+export const SWITCH_FADE = 1000;
 
 /** Halo strength factors (006 R4). Ids must match `Glow` in settings.rs. */
 export const GLOWS = { soft: 0.55, normal: 1, strong: 1.5 };
@@ -88,6 +99,7 @@ export const DEFAULT_APPEARANCE = {
   bulbsPerArc: 4,
   speed: 'normal',
   glow: 'normal',
+  effect: 'alternate',
 };
 
 /** Garland sizes (R10.1). Must match `Size::factor()` in src-tauri/src/settings.rs. */
@@ -136,6 +148,7 @@ export function appearanceConfig(config, appearance = {}) {
     bulbsPerArc: a.bulbsPerArc,
     animation: { ...config.animation, ...SPEEDS[a.speed] },
     glow: GLOWS[a.glow],
+    effect: a.effect,
   };
 }
 
@@ -150,6 +163,7 @@ export function normalizeAppearance(appearance = {}) {
     bulbsPerArc: pick(appearance.bulbsPerArc, (v) => BULBS_PER_ARC.includes(v), d.bulbsPerArc),
     speed: pick(appearance.speed, (v) => Object.hasOwn(SPEEDS, v), d.speed),
     glow: pick(appearance.glow, (v) => Object.hasOwn(GLOWS, v), d.glow),
+    effect: pick(appearance.effect, (v) => EFFECT_NAMES.includes(v), d.effect),
   };
 }
 

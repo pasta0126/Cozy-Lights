@@ -19,6 +19,7 @@ const PAUSE_ID: &str = "pause";
 const AUTOSTART_ID: &str = "autostart";
 const CHECK_UPDATES_ID: &str = "check-updates";
 const UPDATE_ID: &str = "update";
+const ABOUT_ID: &str = "about";
 
 const PAUSE_LABEL: &str = "Pause Animation";
 const RESUME_LABEL: &str = "Resume Animation";
@@ -40,6 +41,9 @@ pub fn create(app: &App) -> tauri::Result<()> {
     let pause = MenuItem::with_id(app, PAUSE_ID, PAUSE_LABEL, true, None::<&str>)?;
 
     let choices = vec![
+        choice_menu(app, "Effect", settings.effect, |app, v| {
+            appearance(app, |s| s.effect == v, |s| s.effect = v)
+        })?,
         choice_menu(app, "Size", settings.size, |app, v| {
             appearance(app, |s| s.size == v, |s| s.size = v)
         })?,
@@ -82,6 +86,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
         None::<&str>,
     )?;
 
+    let about_item = MenuItem::with_id(app, ABOUT_ID, "About Cozy Lights…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit Cozy Lights", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&pause])?;
     for c in &choices {
@@ -92,6 +97,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
         &autostart_item,
         &check_updates,
         &PredefinedMenuItem::separator(app)?,
+        &about_item,
         &quit,
     ])?;
 
@@ -110,7 +116,8 @@ pub fn create(app: &App) -> tauri::Result<()> {
         .on_menu_event(move |app, event| {
             let id = event.id().as_ref();
             match id {
-                QUIT_ID => app.exit(0), // 001 R5.3
+                QUIT_ID => app.exit(0),              // 001 R5.3
+                ABOUT_ID => crate::about::show(app), // 009 R1.1
                 PAUSE_ID => {
                     let paused = !app.state::<garlands::State>().paused();
                     let _ = pause.set_text(if paused { RESUME_LABEL } else { PAUSE_LABEL });
@@ -222,6 +229,10 @@ fn choice_menu<C: Choice>(
         .map(|(_, i)| i as &dyn IsMenuItem<Wry>)
         .collect();
     let submenu = Submenu::with_items(app, title, true, &refs)?;
+    // Effect: the two playlist modes go after a separator (005 design §5).
+    if let Some(pos) = items.iter().position(|(id, _)| *id == "cycle") {
+        submenu.insert(&PredefinedMenuItem::separator(app)?, pos)?;
+    }
     Ok(ChoiceMenu {
         submenu,
         prefix,

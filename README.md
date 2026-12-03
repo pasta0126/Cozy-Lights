@@ -9,10 +9,11 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 - A garland hanging in festoons along the top of **every monitor**, or along all four edges like a frame
 - Even and odd bulbs alternate with a smooth cross-fade
 - Three sizes: Small, Medium and Large
+- Light effects: Alternate, Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill, Steady, Cycle All and Shuffle
 - Color themes, 3 to 6 bulbs per festoon, three speeds and three glow levels
 - On top of all windows, or on the desktop only, behind your apps
 - Transparent and click-through: it never gets in your way
-- Controlled from the menu bar (macOS) / system tray (Windows): pause, size, edges, on top / desktop only, colors, bulbs, speed, glow, start at login, update check, quit
+- Controlled from the menu bar (macOS) / system tray (Windows): pause, effect, size, edges, on top / desktop only, colors, bulbs, speed, glow, start at login, update check, about, quit
 - Starts at login, and tells you when a new version is out
 - Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused
 - No administrator rights and no system permissions needed
@@ -43,7 +44,9 @@ This project follows **spec-driven development**: every feature is specified in 
 | [specs/001-mvp-top-mode/](specs/001-mvp-top-mode/) | MVP requirements, design and tasks |
 | [specs/002-release-1.0/](specs/002-release-1.0/) | Release 1.0: start at login, update check, releases |
 | [specs/004-full-mode/](specs/004-full-mode/) | All four edges |
+| [specs/005-effects/](specs/005-effects/) | Light effects (programs) |
 | [specs/006-preferences/](specs/006-preferences/) | Colors, bulbs per arc, speed, glow |
+| [specs/009-about/](specs/009-about/) | About window |
 
 ### Prerequisites
 
