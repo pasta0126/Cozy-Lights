@@ -13,7 +13,7 @@
 **Covers:** R1.1, R1.3, R2.3, R2.4, R3.1
 
 ### T3 · Release 1.2.0
-- [ ] Headless captures (a short GIF per effect), `v1.2.0-rc.1`, user check, `v1.2.0`.
+- [ ] Headless captures (a short GIF per effect), then publish `v1.2.0` directly (no RCs); the user checks the published release.
 
 ## Checklist
 

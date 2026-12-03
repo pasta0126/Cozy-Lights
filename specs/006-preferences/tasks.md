@@ -14,8 +14,8 @@
 **Covers:** R1.2, R2.2, R3.2, R4.1, R5.2
 
 ### T3 · Release 1.1.0 (with 004)
-- [ ] Headless screenshots of themes / bulbs / Full mode for a first look; then a `v1.1.0-rc.1` pre-release for the user; then `v1.1.0`.
-- [ ] CHANGELOG, README, install notes (menu).
+- [x] Headless screenshots of themes / bulbs / Full mode; `v1.1.0` published directly (the user tests on published releases; no more RCs).
+- [x] CHANGELOG, README, install notes (menu).
 
 ## Checklist
 

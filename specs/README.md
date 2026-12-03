@@ -43,6 +43,6 @@ All documentation, code, comments and the app's user interface are in **English*
 |-----|-------------------------------------------|--------|
 | 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Done · released in 1.0.0 |
 | 002 | [Release 1.0](002-release-1.0/) | Done · released as 1.0.0 |
-| 004 | [Full mode (all four edges)](004-full-mode/) | Implemented · 1.1.0-rc.1 in test |
+| 004 | [Full mode (all four edges)](004-full-mode/) | Released in 1.1.0 · user check pending |
 | 005 | [Light effects (programs)](005-effects/) | In review |
-| 006 | [Preferences](006-preferences/) | Implemented · 1.1.0-rc.1 in test |
+| 006 | [Preferences](006-preferences/) | Released in 1.1.0 · user check pending |
