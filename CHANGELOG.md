@@ -2,6 +2,11 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-03
+
+- Install notes: in *On Desktop Only* mode, Windows **Win+D** keeps the lights visible.
+- First release that 1.0.0 announces through its update check.
+
 ## [1.0.0] - 2026-12-03
 
 First release.

@@ -203,8 +203,8 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 **Covers:** R6.3 and the whole spec · **Done when:** every checklist item passes and the measurements are recorded.
 
 ### T5.3 · ~~Release v0.1.0~~ → superseded by spec 002 (release 1.0.0)
-- [ ] Bump the version to `0.1.0`, tag `v0.1.0`, and publish a GitHub **pre-release** with the `.dmg`, the Windows installer and the portable `.exe`.
-- [ ] Release notes include the Gatekeeper/SmartScreen first-launch instructions.
+- [x] ~~Bump the version to `0.1.0`, tag `v0.1.0`, and publish a GitHub **pre-release**~~ → done as 1.0.0 by spec 002 (T3.4).
+- [x] ~~Release notes include the Gatekeeper/SmartScreen first-launch instructions~~ → `docs/install-notes.md`, included in every release (002 R4).
 
 **Covers:** R9 · **Done when:** the release is downloadable from GitHub.
 

@@ -30,7 +30,7 @@ The icon is in the menu bar; there is no Dock icon.
 
 ### On top or on the desktop only
 
-By default the lights stay **on top of all windows**. To see them only on the bare desktop, behind your apps, choose **Show Lights → On Desktop Only** in the menu. The choice is remembered.
+By default the lights stay **on top of all windows**. To see them only on the bare desktop, behind your apps, choose **Show Lights → On Desktop Only** in the menu. The choice is remembered. On Windows, **Win+D** (Show desktop) keeps them visible on the desktop.
 
 ### Start at Login
 

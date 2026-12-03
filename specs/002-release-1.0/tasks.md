@@ -35,7 +35,7 @@
 - [x] `settings.rs`: `Layer` (`top` default, `desktop`), lenient parsing + tests.
 - [x] `garlands.rs`: apply the layer at creation and on change (design §8).
 - [x] `tray.rs`: **Show Lights** submenu (*On Top of Windows* / *On Desktop Only*).
-- [x] `docs/install-notes.md`, README and CHANGELOG: the option. (Win+D note pending P3.)
+- [x] `docs/install-notes.md`, README and CHANGELOG: the option, and the Win+D result (P3).
 
 **Covers:** R5.4, R6.1–R6.6 · **Done when:** `cargo test` passes and checklist P1–P4 pass.
 
@@ -60,7 +60,7 @@
 - [x] ~~Tag `v1.0.0-rc.2` with T2.4 → pre-release.~~ Tagged, then its build was cancelled while queued: the user approved releasing 1.0.0 directly (same code).
 
 ### ✅ Checkpoint — RC verified
-**Passed (2026-12-03)** with rc.1: L1–L4 OK, 001 quick pass OK, CPU not noticeable (running or paused), install warnings match the notes. Not reported before release: U2–U4 and P1–P4 (Show Lights, incl. the Win+D behavior, R6.6) — to confirm on 1.0.0.
+**Passed (2026-12-03)** with rc.1: L1–L4 OK, 001 quick pass OK, CPU not noticeable (running or paused), install warnings match the notes. P3 passed on 1.0.0 (Windows: Win+D keeps the garlands visible in Desktop Only; documented in 1.0.1). Still to confirm: U1 (with 1.0.1), U3–U4, P1, P2, P4; macOS *Show Desktop*.
 User installs the RC on Windows and macOS: 001 checklist (quick pass), checklists below, CPU measurement (001 T5.2).
 
 ### T3.4 · Release 1.0.0
