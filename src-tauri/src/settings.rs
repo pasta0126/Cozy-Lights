@@ -147,9 +147,7 @@ choice_enum! {
     pub enum BulbStyle {
         Classic => "classic", "Classic",
         Globe => "globe", "Globe",
-        Strawberry => "strawberry", "Strawberry",
         Star => "star", "Star",
-        StarFaceted => "star-faceted", "Faceted Star",
         Bell => "bell", "Bell",
         Mix => "mix", "Mix",
     }
@@ -370,7 +368,7 @@ mod tests {
             speed: Speed::Fast,
             glow: Glow::Strong,
             effect: Effect::BreatheFlash,
-            bulb_style: BulbStyle::StarFaceted,
+            bulb_style: BulbStyle::Star,
             ornaments: Ornaments::Catalan,
             autostart_initialized: true,
             check_updates: false,

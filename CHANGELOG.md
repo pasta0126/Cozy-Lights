@@ -2,6 +2,11 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3.1] - 2026-12-03
+
+- Ornaments now always hang on a thread, all at the same length, at every size and number of bulbs.
+- **Bulb Style** simplified: Classic, Globe, Star (the pointed, faceted one), Bell and Mix. The Strawberry and the rounded star are gone; if you had picked one, you get the Star or Classic.
+
 ## [1.3.0] - 2026-12-03
 
 - **Bulb Style:** Classic, Globe, Strawberry, Star, Faceted Star, Bell, or **Mix** (all of them along the garland). Bulbs are now drawn from images, so Classic looks slightly different from 1.2.

@@ -10,7 +10,7 @@ Give the garland variety: several **bulb styles** drawn from images, and optiona
 ## Scope
 
 **Included:** image-based bulbs (replacing the code-drawn bulb), a **Bulb Style** submenu, an **Ornaments** submenu, the artwork in `assets/bulbs/` and `assets/ornaments/` prepared for the app, remembered choices.
-**Excluded:** bulbs or ornaments from the user's own image files, ornaments that move (swinging), ornaments on the side and bottom edges, per-monitor choices, sound (007). Rejected artwork (`strawberry-v1`, `mistletoe-v1`) is not shipped.
+**Excluded:** bulbs or ornaments from the user's own image files, ornaments that move (swinging), ornaments on the side and bottom edges, per-monitor choices, sound (007). Rejected artwork (`strawberry-v1`, `mistletoe-v1`, and since 1.3.1 `strawberry`, `star`) is not shipped.
 
 The decisions below were delegated by the user on 2026-12-03; they can be changed in review or after trying a build.
 
@@ -24,11 +24,11 @@ The decisions below were delegated by the user on 2026-12-03; they can be change
 |-------|---------|
 | **Classic** (default) | C9 teardrop (`c9.png`) |
 | **Globe** | round G40 (`g40.png`) |
-| **Strawberry** | faceted strawberry (`strawberry.png`) |
-| **Star** | puffy star (`star.png`) |
-| **Faceted Star** | pointed faceted star (`star-faceted.png`) |
+| **Star** | pointed faceted star (`star-faceted.png`) |
 | **Bell** | bell-shaped bulb (`bell-light.png`) |
 | **Mix** | all of the above, repeating in this order along the garland |
+
+*Amended for 1.3.1 (user review, 2026-12-03):* the Strawberry (hard to read) and the puffy Star are removed; the faceted star is now just **Star**. A saved `star` shows the faceted star; a saved `strawberry` falls back to Classic (R4.1).
 
 - **R1.2** Every style SHALL be drawn from its image: the glass takes the bulb's color from the current theme (006 R1); the socket keeps its own green. The code-drawn bulb of 1.0 is retired, so the default look changes slightly (the user's choice, 2026-12-03); 006 R5.2 and 004 R2.6 are amended accordingly.
 - **R1.3** Every style SHALL keep the lit/dim behavior of every effect (005), the halo of the **Glow** setting (006 R4) and the color rules of 006 R1.2 and 004 R2.5.
@@ -48,7 +48,7 @@ The decisions below were delegated by the user on 2026-12-03; they can be change
 | **Catalan** | one Tió and one caganer (R2.9) |
 | **All** | every ornament above |
 
-- **R2.2** Ornaments SHALL hang from the points where two arcs meet (the cable's hooks), at most one ornament per hook, hanging straight down.
+- **R2.2** Ornaments SHALL hang from the points where two arcs meet (the cable's hooks), at most one ornament per hook, hanging straight down **on a thread**. *Amended for 1.3.1:* every ornament always hangs on a visible thread, at every size, edge mode and **Bulbs per Arc** value, and all the ornaments of a garland hang at the same length.
 - **R2.3** Ornaments SHALL appear **only on the top edge**, in both Top Only and All Edges modes: things hang by gravity, and an upside-down caganer would look wrong. The side and bottom edges keep only lights.
 - **R2.4** Along the garland, the ornaments of the chosen set SHALL follow a fixed, varied sequence: never the same ornament (type and variant) twice in a row, and the different types of the set spread evenly.
 - **R2.5** Ornaments are not lights: they SHALL stay fully visible and SHALL NOT follow the effects (005) or the Glow setting (006 R4). They do not move.

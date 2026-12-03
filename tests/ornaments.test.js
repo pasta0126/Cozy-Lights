@@ -63,6 +63,19 @@ test('ornaments never overlap a bulb and fit the band (R2.7)', () => {
   }
 });
 
+test('every ornament hangs on a thread, all at the same length (R2.2, 1.3.1)', () => {
+  for (const a of all) {
+    for (const ornaments of ['all', 'classic', 'catalan']) {
+      const { config, ornaments: list } = scene({ ...a, ornaments });
+      const min = config.ornament.minDrop * bulbHeight(config.bulb);
+      for (const o of list) {
+        assert.ok(o.drop >= min - 1e-9, `thread: ${JSON.stringify(a)}`);
+        assert.equal(o.drop, list[0].drop, `same length: ${JSON.stringify(a)}`);
+      }
+    }
+  }
+});
+
 test('only top-edge hooks, without the Top-mode end hooks (R2.3)', () => {
   const top = scene({ mode: 'top', ornaments: 'classic' });
   assert.equal(top.ornaments.length, top.layout.anchors.length - 2);

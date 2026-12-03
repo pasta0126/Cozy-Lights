@@ -56,6 +56,8 @@ export const CONFIG = {
     maxWidth: 1.1,
     /** Clearance from the bulbs, in logical px at Large. */
     margin: 2,
+    /** Shortest thread, as a multiple of the bulb height (R2.2, 1.3.1). */
+    minDrop: 0.5,
   },
 
   /** Bulb colors, assigned cyclically along the garland (001 R4.3). The Classic theme. */
@@ -112,7 +114,7 @@ export const MODES = ['top', 'full'];
  * Bulb styles (003 R1). Ids must match `BulbStyle` in settings.rs; each lists
  * the artwork used along the garland (art ids in src/art/manifest.js).
  */
-export const ART_STYLES = ['classic', 'globe', 'strawberry', 'star', 'star-faceted', 'bell'];
+export const ART_STYLES = ['classic', 'globe', 'star', 'bell'];
 export const BULB_STYLES = {
   ...Object.fromEntries(ART_STYLES.map((id) => [id, [id]])),
   mix: ART_STYLES,

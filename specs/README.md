@@ -43,7 +43,7 @@ All documentation, code, comments and the app's user interface are in **English*
 |-----|-------------------------------------------|--------|
 | 001 | [MVP: Top mode (top-edge festoons)](001-mvp-top-mode/) | Done · released in 1.0.0 |
 | 002 | [Release 1.0](002-release-1.0/) | Done · released as 1.0.0 |
-| 003 | [Bulb styles and ornaments](003-bulb-styles/) | Implemented · release 1.3.0 pending |
+| 003 | [Bulb styles and ornaments](003-bulb-styles/) | Released in 1.3.0, corrected in 1.3.1 · user check pending |
 | 004 | [Full mode (all four edges)](004-full-mode/) | Released in 1.1.0 · user check pending |
 | 005 | [Light effects (programs)](005-effects/) | Released in 1.2.0 · user check pending |
 | 006 | [Preferences](006-preferences/) | Released in 1.1.0 · user check pending |

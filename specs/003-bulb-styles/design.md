@@ -41,7 +41,7 @@ As in 006 §1: Rust stores an id and sends it; `config.js` gives it meaning.
 
 | Setting | `settings.json` key | Ids | Meaning in `config.js` |
 |---------|--------------------|-----|------------------------|
-| Bulb Style | `bulbStyle` | `classic` (default), `globe`, `strawberry`, `star`, `star-faceted`, `bell`, `mix` | `BULB_STYLES[id]` = list of art styles (`mix` = all six, in that order) |
+| Bulb Style | `bulbStyle` | `classic` (default), `globe`, `star`, `bell`, `mix` | `BULB_STYLES[id]` = list of art styles (`mix` = all four, in that order). Since 1.3.1 the art of `star` is `star-faceted.png`. |
 | Ornaments | `ornaments` | `none` (default), `classic`, `sweets`, `woodland`, `catalan`, `all` | `ORNAMENT_SETS[id]` = `{ types, specials }` |
 
 - Two new `choice_enum!`s in `settings.rs`; the existing test that compares Rust ids with `config.js` covers them.
@@ -72,10 +72,10 @@ A new pure module, `ornaments.js`: `layoutOrnaments(hooks, bulbs, config, art, b
 
 **Size (R2.7).** Height = `1.3 × bulbHeight`; width from the image ratio, capped at `1.1 × height`.
 
-**Drop.** Near a hook the closest bulbs tilt toward it (cable slope), so with many bulbs per arc a wide ornament would touch them. Each ornament hangs on a short thread (cable color, half the cable width) of length `drop`:
-- `drop` = the smallest value (in 1 px steps) for which the ornament's box clears the glass/socket boxes of the nearest bulb on each side, rotated as drawn, + a 2 px margin. The halo may overlap; it is light, not glass.
-- It depends only on config and ornament width, so it is computed per layout, not per frame.
-- With 3–4 bulbs per arc it is usually 0; with 6 it is about the bulb height.
+**Drop.** Every ornament hangs on a thread (cable color, half the cable width) of length `drop`, the same for the whole garland (R2.2, 1.3.1):
+- *needed* drop of an ornament = the smallest value (in 0.5 px steps) for which its box clears the glass/socket boxes of the nearest bulb on each side, rotated as drawn, + a 2 px margin. Near a hook the closest bulbs tilt toward it, so with many bulbs per arc this is about 1.5 bulb heights. The halo may overlap; it is light, not glass.
+- `drop` = max(`CONFIG.ornament.minDrop` × bulb height (0.5), the largest needed drop of the garland).
+- It depends only on config and ornament widths, so it is computed per layout, not per frame.
 - IF `anchorY + drop + height` exceeds the band depth (`frameDepth`, which is also within the Top strip), THEN the ornament is scaled down until it fits. Tests check that this never makes it smaller than a bulb at any size × bulbs per arc.
 
 **Sequence (R2.4).** The set's ornaments are listed round-robin by type, then by variant: e.g. Classic = bauble 1, bell 1, snowflake 1, bauble 2, bell 2, snowflake 2, … Hook *k* takes item `k mod list length`. Every set has at least two types, so no ornament repeats next to itself. Tinted ornaments take `colorIndex = k mod palette length`.

@@ -11,7 +11,7 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 - Three sizes: Small, Medium and Large
 - Light effects: Alternate, Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill, Steady, Cycle All and Shuffle
 - Color themes, 3 to 6 bulbs per festoon, three speeds and three glow levels
-- Bulb styles: Classic, Globe, Strawberry, Star, Faceted Star, Bell, or a Mix of all
+- Bulb styles: Classic, Globe, Star, Bell, or a Mix of all
 - Optional ornaments hanging from the top: baubles, bells, snowflakes, candy canes, gingerbread cookies, mini trees, holly, and a Catalan set with a Tió and a caganer
 - On top of all windows, or on the desktop only, behind your apps
 - Transparent and click-through: it never gets in your way

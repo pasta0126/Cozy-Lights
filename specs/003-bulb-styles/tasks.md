@@ -35,7 +35,15 @@
 
 ### T6 · Release 1.3.0
 - [x] Headless captures: every bulb style in every theme; every ornament set at 3 and 6 bulbs per arc, Top and All Edges, three sizes.
-- [ ] Update specs index, README (features), CHANGELOG; publish `v1.3.0` directly (no RCs); the user checks the published release.
+- [x] Update specs index, README (features), CHANGELOG; publish `v1.3.0` directly (no RCs); the user checks the published release.
+
+### T7 · 1.3.1 — corrections after the user's review
+- [x] Spec amended (R1.1, R2.2, design §2 and §4).
+- [x] Bulb styles: Strawberry and the puffy Star removed, the faceted star becomes `star` (script, manifest, `settings.rs`, `config.js`, tests).
+- [x] Ornaments always on a thread, one drop per garland (`minDrop`); tests.
+- [x] Captures; CHANGELOG, README; publish `v1.3.1`.
+
+**Covers:** R1.1, R2.2
 
 ## Checklist
 

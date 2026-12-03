@@ -98,7 +98,7 @@ export function layoutOrnaments(hooks, bulbs, config, art, bulbArt, specials) {
   const special = new Map((specials?.picks ?? []).map((p) => [p.hook, p]));
   const sequence = ornamentSequence(types, art);
   const boxes = bulbBoxes(bulbs, config, bulbArt);
-  const result = [];
+  const items = [];
   let k = 0;
   hooks.forEach((hook, i) => {
     let item = special.get(i);
@@ -109,17 +109,31 @@ export function layoutOrnaments(hooks, bulbs, config, art, bulbArt, specials) {
       colorIndex = k % config.palette.length;
       k++;
     }
-    result.push({ ...placeOrnament(hook, art[item.type][item.variant], boxes, config), type: item.type, variant: item.variant, colorIndex });
+    items.push({ hook, item, colorIndex });
   });
-  return result;
+  // Every ornament hangs on a thread, all at the same length (R2.2, 1.3.1).
+  // Lowering an ornament can make it meet a bulb it cleared higher up, so the
+  // common length grows until every ornament clears the bulbs at that length.
+  const place = (drop) => items.map(({ hook, item }) => placeOrnament(hook, art[item.type][item.variant], boxes, config, drop));
+  let drop = config.ornament.minDrop * bulbHeight(config.bulb);
+  for (let next = drop; ; drop = next) {
+    next = Math.max(drop, ...place(drop).map((o) => o.drop));
+    if (next === drop) break;
+  }
+  return items.map(({ hook, item, colorIndex }) => ({
+    ...placeOrnament(hook, art[item.type][item.variant], boxes, config, drop),
+    type: item.type,
+    variant: item.variant,
+    colorIndex,
+  }));
 }
 
 /**
  * Size and drop of one ornament (R2.7): 1.3 × bulb height, as wide as its
- * image allows (capped); hung low enough to clear the bulbs; scaled down if
- * it would not fit the band.
+ * image allows (capped); hung at least `minDrop` and low enough to clear the
+ * bulbs; scaled down if it would not fit the band.
  */
-export function placeOrnament(hook, img, boxes, config) {
+export function placeOrnament(hook, img, boxes, config, minDrop = 0) {
   const { ornament, anchorY } = config;
   const f = config.bulb.glassHeight / CONFIG.bulb.glassHeight; // size factor (CONFIG is Large)
   const margin = ornament.margin * f;
@@ -130,7 +144,7 @@ export function placeOrnament(hook, img, boxes, config) {
     const h = full * scale;
     const w = Math.min((h * img.w) / img.h, ornament.maxWidth * h);
     const left = hook.x - img.hangX * w;
-    let drop = 0;
+    let drop = minDrop;
     while (near.some((b) => hits(b.corners, left - margin, anchorY + drop - margin, w + 2 * margin, h + 2 * margin))) {
       drop += DROP_STEP;
     }

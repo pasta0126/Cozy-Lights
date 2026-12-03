@@ -17,13 +17,13 @@ Source images for bulb types, generated as off/on pairs. Not used by the app yet
 
 | File | Type | Size | Status |
 |---|---|---|---|
-| `c9.png` | C9 teardrop | 1774×887 | Candidate; to replace the procedural C9 so all bulbs share one style |
-| `g40.png` | G40 globe | 1774×887 | Candidate |
+| `c9.png` | C9 teardrop | 1774×887 | Used: style `classic` (and the shared socket) |
+| `g40.png` | G40 globe | 1774×887 | Used: style `globe` |
 | `strawberry-v1.png` | Faceted C9 (strawberry), 1st try | 1774×887 | Rejected: same silhouette as C9, facets too faint at small size |
-| `strawberry.png` | Faceted strawberry | 1774×887 | Candidate |
-| `star.png` | Puffy star | 1774×887 | Candidate. Socket narrower (145 vs 184 px) and dome-shaped; normalize when cropping |
-| `star-faceted.png` | Faceted pointed star | 1774×887 | Candidate |
-| `bell-light.png` | Bell-shaped light bulb | 1774×887 | Candidate; socket a bit wider (201 vs 184 px) |
+| `strawberry.png` | Faceted strawberry | 1774×887 | Dropped in 1.3.1 (hard to read) |
+| `star.png` | Puffy star | 1774×887 | Dropped in 1.3.1 (the faceted star stays). Socket narrower (145 vs 184 px) and dome-shaped; normalize when cropping |
+| `star-faceted.png` | Faceted pointed star | 1774×887 | Used: style `star` |
+| `bell-light.png` | Bell-shaped light bulb | 1774×887 | Used: style `bell`; socket a bit wider (201 vs 184 px) |
 
 ## Preparing the artwork for the app
 

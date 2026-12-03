@@ -31,9 +31,7 @@ OUT = ROOT / 'src' / 'art'
 BULB_STYLES = {
     'classic': 'c9.png',
     'globe': 'g40.png',
-    'strawberry': 'strawberry.png',
-    'star': 'star.png',
-    'star-faceted': 'star-faceted.png',
+    'star': 'star-faceted.png',  # since 1.3.1; strawberry.png and star.png were dropped
     'bell': 'bell-light.png',
 }
 # The socket every style shares (R3.2) comes from this style.

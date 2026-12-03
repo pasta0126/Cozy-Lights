@@ -22,23 +22,9 @@ export const BULB_ART = {
       "h": 112,
       "seam": 0.46
     },
-    "strawberry": {
-      "off": "art/bulb-strawberry-off.png",
-      "on": "art/bulb-strawberry-on.png",
-      "w": 95,
-      "h": 112,
-      "seam": 0.48
-    },
     "star": {
       "off": "art/bulb-star-off.png",
       "on": "art/bulb-star-on.png",
-      "w": 131,
-      "h": 112,
-      "seam": 0.41
-    },
-    "star-faceted": {
-      "off": "art/bulb-star-faceted-off.png",
-      "on": "art/bulb-star-faceted-on.png",
       "w": 136,
       "h": 112,
       "seam": 0.45
