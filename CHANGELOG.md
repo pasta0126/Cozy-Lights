@@ -2,6 +2,11 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3.0] - 2026-12-03
+
+- **Bulb Style:** Classic, Globe, Strawberry, Star, Faceted Star, Bell, or **Mix** (all of them along the garland). Bulbs are now drawn from images, so Classic looks slightly different from 1.2.
+- **Ornaments:** hang ornaments from the top edge, between the festoons: **Classic** (baubles, bells, snowflakes, in the colors of the theme), **Sweets** (candy canes, gingerbread cookies), **Woodland** (mini trees, holly), **Catalan** (one Tió and one caganer, somewhere different every time) or **All**.
+
 ## [1.2.0] - 2026-12-03
 
 - **Effects:** like real holiday lights, choose a light program from the menu (**Effect**): Alternate (as before), Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill and Steady, or let them play one after another with **Cycle All** or **Shuffle**. Switching blends smoothly; **Speed** applies to every effect.

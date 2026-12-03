@@ -45,7 +45,7 @@ Renumbered on 2026-12-03 when 002 became the 1.0 release. Spec 001 uses the old 
 |-------|---------|
 | 001   | MVP: Top mode (top-edge festoons) on every monitor, three sizes, even/odd alternating animation, tray menu |
 | 002   | Release 1.0: start at login, update check against GitHub, release workflow, install help |
-| 003   | Bulbs from user-supplied images (styles) |
+| 003   | Bulb styles and ornaments, drawn from images |
 | 004   | Full mode (all edges) |
 | 005   | More animation patterns (e.g. random twinkle, chase) and speed |
 | 006   | Other persistent preferences |

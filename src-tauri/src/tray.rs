@@ -58,6 +58,10 @@ pub fn create(app: &App) -> tauri::Result<()> {
         choice_menu(app, "Colors", settings.theme, |app, v| {
             appearance(app, |s| s.theme == v, |s| s.theme = v)
         })?,
+        choice_menu(app, "Bulb Style", settings.bulb_style, |app, v| {
+            appearance(app, |s| s.bulb_style == v, |s| s.bulb_style = v)
+        })?,
+        choice_menu(app, "Ornaments", settings.ornaments, garlands::set_ornaments)?,
         choice_menu(app, "Bulbs per Arc", settings.bulbs_per_arc, |app, v| {
             appearance(app, |s| s.bulbs_per_arc == v, |s| s.bulbs_per_arc = v)
         })?,

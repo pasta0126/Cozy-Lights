@@ -11,14 +11,16 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 - Three sizes: Small, Medium and Large
 - Light effects: Alternate, Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill, Steady, Cycle All and Shuffle
 - Color themes, 3 to 6 bulbs per festoon, three speeds and three glow levels
+- Bulb styles: Classic, Globe, Strawberry, Star, Faceted Star, Bell, or a Mix of all
+- Optional ornaments hanging from the top: baubles, bells, snowflakes, candy canes, gingerbread cookies, mini trees, holly, and a Catalan set with a Tió and a caganer
 - On top of all windows, or on the desktop only, behind your apps
 - Transparent and click-through: it never gets in your way
-- Controlled from the menu bar (macOS) / system tray (Windows): pause, effect, size, edges, on top / desktop only, colors, bulbs, speed, glow, start at login, update check, about, quit
+- Controlled from the menu bar (macOS) / system tray (Windows): pause, effect, size, edges, on top / desktop only, colors, bulb style, ornaments, bulbs, speed, glow, start at login, update check, about, quit
 - Starts at login, and tells you when a new version is out
 - Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused
 - No administrator rights and no system permissions needed
 
-**Planned:** custom bulb styles from images, more animation patterns, optional sound.
+**Planned:** more animation patterns, optional sound.
 
 ## Platforms
 
@@ -43,6 +45,7 @@ This project follows **spec-driven development**: every feature is specified in 
 | [specs/00-product.md](specs/00-product.md) | Vision, principles and roadmap |
 | [specs/001-mvp-top-mode/](specs/001-mvp-top-mode/) | MVP requirements, design and tasks |
 | [specs/002-release-1.0/](specs/002-release-1.0/) | Release 1.0: start at login, update check, releases |
+| [specs/003-bulb-styles/](specs/003-bulb-styles/) | Bulb styles and ornaments |
 | [specs/004-full-mode/](specs/004-full-mode/) | All four edges |
 | [specs/005-effects/](specs/005-effects/) | Light effects (programs) |
 | [specs/006-preferences/](specs/006-preferences/) | Colors, bulbs per arc, speed, glow |

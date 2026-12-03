@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CONFIG, SIZES, DEFAULT_SIZE, scaledConfig, bulbHeight, appearanceConfig, normalizeAppearance,
-  DEFAULT_APPEARANCE, THEMES, BULBS_PER_ARC, SPEEDS, GLOWS, MODES, EFFECT_NAMES,
+  DEFAULT_APPEARANCE, THEMES, BULBS_PER_ARC, SPEEDS, GLOWS, MODES, EFFECT_NAMES, BULB_STYLES, ORNAMENT_SETS,
 } from '../src/config.js';
 import { layoutGarland } from '../src/garland.js';
 
@@ -92,4 +92,6 @@ test('appearance ids match settings.rs (006 design §1)', () => {
   assert.deepEqual(ids('Speed').sort(), Object.keys(SPEEDS).sort());
   assert.deepEqual(ids('Glow').sort(), Object.keys(GLOWS).sort());
   assert.deepEqual(ids('Effect').sort(), [...EFFECT_NAMES].sort());
+  assert.deepEqual(ids('BulbStyle').sort(), Object.keys(BULB_STYLES).sort());
+  assert.deepEqual(ids('Ornaments').sort(), Object.keys(ORNAMENT_SETS).sort());
 });

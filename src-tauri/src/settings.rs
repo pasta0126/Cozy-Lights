@@ -142,6 +142,38 @@ choice_enum! {
     }
 }
 
+choice_enum! {
+    /// Bulb artwork (003 R1).
+    pub enum BulbStyle {
+        Classic => "classic", "Classic",
+        Globe => "globe", "Globe",
+        Strawberry => "strawberry", "Strawberry",
+        Star => "star", "Star",
+        StarFaceted => "star-faceted", "Faceted Star",
+        Bell => "bell", "Bell",
+        Mix => "mix", "Mix",
+    }
+}
+
+choice_enum! {
+    /// Ornaments hanging from the top edge (003 R2).
+    pub enum Ornaments {
+        None => "none", "None",
+        Classic => "classic", "Classic",
+        Sweets => "sweets", "Sweets",
+        Woodland => "woodland", "Woodland",
+        Catalan => "catalan", "Catalan",
+        All => "all", "All",
+    }
+}
+
+impl Ornaments {
+    /// Sets with a Tió and a caganer, placed at random (003 R2.9).
+    pub fn has_specials(self) -> bool {
+        matches!(self, Ornaments::Catalan | Ornaments::All)
+    }
+}
+
 /// Everything the app remembers between runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
@@ -153,6 +185,8 @@ pub struct Settings {
     pub speed: Speed,
     pub glow: Glow,
     pub effect: Effect,
+    pub bulb_style: BulbStyle,
+    pub ornaments: Ornaments,
     /// Whether the first-run "start at login" has been done (002 R1.2, R1.4).
     pub autostart_initialized: bool,
     /// Whether to check GitHub for a new version at startup (002 R2.6).
@@ -160,7 +194,7 @@ pub struct Settings {
 }
 
 impl Default for Settings {
-    /// The 1.0 look (006 R5.2).
+    /// The 1.0 look (006 R5.2), with the image bulbs of 003 (R1.2).
     fn default() -> Self {
         Settings {
             size: Size::DEFAULT,
@@ -171,6 +205,8 @@ impl Default for Settings {
             speed: Speed::Normal,
             glow: Glow::Normal,
             effect: Effect::Alternate,
+            bulb_style: BulbStyle::Classic,
+            ornaments: Ornaments::None,
             autostart_initialized: false,
             check_updates: true,
         }
@@ -205,6 +241,8 @@ impl Settings {
             speed: choice(&v, "speed", d.speed),
             glow: choice(&v, "glow", d.glow),
             effect: choice(&v, "effect", d.effect),
+            bulb_style: choice(&v, "bulbStyle", d.bulb_style),
+            ornaments: choice(&v, "ornaments", d.ornaments),
             autostart_initialized: v
                 .get("autostartInitialized")
                 .and_then(Value::as_bool)
@@ -226,6 +264,8 @@ impl Settings {
             "speed": self.speed.id(),
             "glow": self.glow.id(),
             "effect": self.effect.id(),
+            "bulbStyle": self.bulb_style.id(),
+            "ornaments": self.ornaments.id(),
         })
     }
 
@@ -330,6 +370,8 @@ mod tests {
             speed: Speed::Fast,
             glow: Glow::Strong,
             effect: Effect::BreatheFlash,
+            bulb_style: BulbStyle::StarFaceted,
+            ornaments: Ornaments::Catalan,
             autostart_initialized: true,
             check_updates: false,
         };

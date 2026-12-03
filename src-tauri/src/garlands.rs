@@ -10,7 +10,7 @@ use tauri::{
 };
 
 use crate::placement::{self, Placement};
-use crate::settings::{self, Layer, Settings};
+use crate::settings::{self, Layer, Ornaments, Settings};
 
 /// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -26,6 +26,8 @@ pub struct State {
 
 struct Inner {
     settings: Settings,
+    /// Where the Tió and the caganer go (003 R2.9). Not saved.
+    ornament_seed: u32,
     paused: bool,
     /// Open garlands: monitor → window label.
     windows: HashMap<MonitorKey, String>,
@@ -37,6 +39,7 @@ impl State {
         Self {
             inner: Mutex::new(Inner {
                 settings,
+                ornament_seed: new_seed(),
                 paused: false,
                 windows: HashMap::new(),
                 next_id: 0,
@@ -65,7 +68,7 @@ pub fn sync(app: &AppHandle) {
     };
     let state = app.state::<State>();
     let mut inner = state.inner.lock().unwrap();
-    let (settings, paused) = (inner.settings, inner.paused);
+    let (settings, paused, seed) = (inner.settings, inner.paused, inner.ornament_seed);
 
     // Create or fix first, close afterwards, so there is never a moment with no window.
     let mut wanted = HashMap::new();
@@ -86,7 +89,7 @@ pub fn sync(app: &AppHandle) {
                 // New monitor, or a window closed by someone else (R7.2).
                 let label = format!("lights-top-{}", inner.next_id);
                 inner.next_id += 1;
-                match create_window(app, &label, p, settings, paused) {
+                match create_window(app, &label, p, settings, paused, seed) {
                     Ok(()) => {
                         inner.windows.insert(k.clone(), label);
                     }
@@ -131,7 +134,50 @@ pub fn start_watcher(app: &AppHandle) {
 pub fn set_appearance(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
     update_settings(app, change);
     sync(app);
-    let _ = app.emit("garland:appearance", settings(app).appearance());
+    let _ = app.emit("garland:appearance", appearance(app));
+}
+
+/// Picks an ornament set. Catalan and All get a new random place for the Tió
+/// and the caganer every time they are picked, even if already checked (003 R2.9).
+pub fn set_ornaments(app: &AppHandle, ornaments: Ornaments) {
+    {
+        let state = app.state::<State>();
+        let mut inner = state.inner.lock().unwrap();
+        if inner.settings.ornaments == ornaments && !ornaments.has_specials() {
+            return;
+        }
+        if ornaments.has_specials() {
+            inner.ornament_seed = new_seed();
+        }
+    }
+    set_appearance(app, |s| s.ornaments = ornaments);
+}
+
+/// What the WebViews draw: the appearance settings plus the ornament seed.
+fn appearance(app: &AppHandle) -> serde_json::Value {
+    let state = app.state::<State>();
+    let inner = state.inner.lock().unwrap();
+    payload(inner.settings, inner.ornament_seed)
+}
+
+fn payload(settings: Settings, seed: u32) -> serde_json::Value {
+    let mut v = settings.appearance();
+    v["ornamentSeed"] = serde_json::json!(seed);
+    v
+}
+
+/// A random-enough 32-bit seed, without a random-number crate.
+fn new_seed() -> u32 {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = RandomState::new().build_hasher();
+    h.write_u128(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or_default(),
+    );
+    h.finish() as u32
 }
 
 /// Moves every garland on top of windows or to the desktop (002 R6.2).
@@ -194,9 +240,10 @@ fn create_window(
     p: Placement,
     settings: Settings,
     paused: bool,
+    seed: u32,
 ) -> tauri::Result<()> {
     // Initial state for main.js, available before it runs.
-    let mut state = settings.appearance();
+    let mut state = payload(settings, seed);
     state["paused"] = serde_json::json!(paused);
     let init = format!("window.__COZY__ = {state};");
     let layer = settings.layer;

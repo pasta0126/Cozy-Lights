@@ -39,6 +39,23 @@ export const CONFIG = {
     /** Extra room around the glass for the glow when lit. */
     glow: 14,
     socketColor: '#24402a',
+    /** Image bulbs (003 design §3): how much of the gray glass's own light is
+     *  screened back over the tint when lit (the hot core), and how much the
+     *  dim glass is lifted toward its color so it does not look black. */
+    coreLight: 0.4,
+    offLift: 0.15,
+    /** Widest glass, as a multiple of glassWidth (003 R1.4). */
+    maxGlassWidth: 2,
+  },
+
+  /** Ornaments (003 R2.7, design §4). */
+  ornament: {
+    /** Height as a multiple of the bulb height. */
+    height: 1.3,
+    /** Widest ornament, as a multiple of its height. */
+    maxWidth: 1.1,
+    /** Clearance from the bulbs, in logical px at Large. */
+    margin: 2,
   },
 
   /** Bulb colors, assigned cyclically along the garland (001 R4.3). The Classic theme. */
@@ -91,6 +108,35 @@ export const GLOWS = { soft: 0.55, normal: 1, strong: 1.5 };
 /** Edge modes (004 R1). Ids must match `Mode` in settings.rs. */
 export const MODES = ['top', 'full'];
 
+/**
+ * Bulb styles (003 R1). Ids must match `BulbStyle` in settings.rs; each lists
+ * the artwork used along the garland (art ids in src/art/manifest.js).
+ */
+export const ART_STYLES = ['classic', 'globe', 'strawberry', 'star', 'star-faceted', 'bell'];
+export const BULB_STYLES = {
+  ...Object.fromEntries(ART_STYLES.map((id) => [id, [id]])),
+  mix: ART_STYLES,
+};
+
+/**
+ * Ornament sets (003 R2.1). Ids must match `Ornaments` in settings.rs.
+ * `types` fill the hooks in turn; `specials` appear once each (R2.9).
+ */
+export const ORNAMENT_SETS = {
+  none: { types: [], specials: [] },
+  classic: { types: ['bauble', 'bell', 'snowflake'], specials: [] },
+  sweets: { types: ['candy-cane', 'gingerbread'], specials: [] },
+  woodland: { types: ['tree', 'holly'], specials: [] },
+  catalan: { types: [], specials: ['tio', 'caganer'] },
+  all: {
+    types: ['bauble', 'candy-cane', 'tree', 'bell', 'gingerbread', 'holly', 'snowflake'],
+    specials: ['tio', 'caganer'],
+  },
+};
+
+/** Ornaments that take the theme's colors (003 R2.6). */
+export const TINTED_ORNAMENTS = ['bauble', 'bell', 'snowflake'];
+
 /** The 1.0 look: what every missing or invalid choice falls back to (006 R5.2). */
 export const DEFAULT_APPEARANCE = {
   size: 'medium',
@@ -100,6 +146,9 @@ export const DEFAULT_APPEARANCE = {
   speed: 'normal',
   glow: 'normal',
   effect: 'alternate',
+  bulbStyle: 'classic',
+  ornaments: 'none',
+  ornamentSeed: 0,
 };
 
 /** Garland sizes (R10.1). Must match `Size::factor()` in src-tauri/src/settings.rs. */
@@ -149,6 +198,9 @@ export function appearanceConfig(config, appearance = {}) {
     animation: { ...config.animation, ...SPEEDS[a.speed] },
     glow: GLOWS[a.glow],
     effect: a.effect,
+    bulbStyles: BULB_STYLES[a.bulbStyle],
+    ornaments: ORNAMENT_SETS[a.ornaments],
+    ornamentSeed: a.ornamentSeed,
   };
 }
 
@@ -164,6 +216,9 @@ export function normalizeAppearance(appearance = {}) {
     speed: pick(appearance.speed, (v) => Object.hasOwn(SPEEDS, v), d.speed),
     glow: pick(appearance.glow, (v) => Object.hasOwn(GLOWS, v), d.glow),
     effect: pick(appearance.effect, (v) => EFFECT_NAMES.includes(v), d.effect),
+    bulbStyle: pick(appearance.bulbStyle, (v) => Object.hasOwn(BULB_STYLES, v), d.bulbStyle),
+    ornaments: pick(appearance.ornaments, (v) => Object.hasOwn(ORNAMENT_SETS, v), d.ornaments),
+    ornamentSeed: pick(appearance.ornamentSeed, (v) => Number.isInteger(v) && v >= 0, d.ornamentSeed),
   };
 }
 

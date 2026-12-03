@@ -75,3 +75,7 @@ $RECYCLE.BIN/
 
 # ── Claude Code (local settings) ────────────────────
 .claude/settings.local.json
+
+# ── Python (tools/prepare-artwork.py) ─────────────────
+.venv/
+__pycache__/

@@ -1,9 +1,11 @@
 // Entry point: canvas sizing, layout, animation loop and events from the tray
-// (001 design §5, §6, §13; 004 design §3, §4; 006 design §2).
+// (001 design §5, §6, §13; 004 design §3, §4; 006 design §2; 003 design §3–5).
 
 import { CONFIG, SWITCH_FADE, appearanceConfig, normalizeAppearance } from './config.js';
 import { layoutGarland, layoutFrame } from './garland.js';
-import { ProceduralBulbRenderer } from './bulbs.js';
+import { ProceduralBulbRenderer, ImageBulbRenderer, loadArt, tintImage } from './bulbs.js';
+import { ornamentHooks, pickSpecials, layoutOrnaments } from './ornaments.js';
+import { BULB_ART, ORNAMENT_ART } from './art/manifest.js';
 import { ease } from './animation.js';
 import { EFFECTS } from './effects.js';
 
@@ -19,8 +21,15 @@ let config = appearanceConfig(CONFIG, appearance);
 
 let renderer = new ProceduralBulbRenderer(config.bulb);
 let preparedFor = ''; // what the renderer's sprites were made for
+/** Loaded artwork, or null if it failed: then 1.2 bulbs and no ornaments (003 R4.3). */
+let images = null;
+const artReady = loadArt({ BULB_ART, ORNAMENT_ART })
+  .then((map) => (images = map))
+  .catch((e) => console.warn('cozy-lights: artwork failed to load, using the built-in bulbs', e));
+/** Where the Tió and the caganer hang (003 R2.9), kept across relayouts. */
+let specials = null;
 let dpr = 1;
-/** @type {{ bulbs: any[], cable: any[], hooks: {x:number,y:number}[], bands: {x:number,y:number,w:number,h:number}[] } | null} */
+/** @type {{ bulbs: any[], cable: any[], hooks: {x:number,y:number}[], bands: {x:number,y:number,w:number,h:number}[], ornaments: any[] } | null} */
 let layout = null;
 /** Pre-rendered cable layer, regenerated only on relayout. */
 let cableLayer = null;
@@ -38,11 +47,14 @@ window.__COZY_FRAMES__ = 0;
 
 /** Recomputes everything that depends on the window, display scale or appearance. */
 async function relayout() {
+  await artReady;
   dpr = window.devicePixelRatio || 1;
   config = appearanceConfig(CONFIG, appearance);
-  const spritesKey = `${appearance.size}|${appearance.theme}|${appearance.glow}@${dpr}`;
+  const spritesKey = `${appearance.size}|${appearance.theme}|${appearance.glow}|${appearance.bulbStyle}@${dpr}`;
   if (spritesKey !== preparedFor) {
-    const next = new ProceduralBulbRenderer(config.bulb);
+    const next = images
+      ? new ImageBulbRenderer(config.bulb, BULB_ART, config.bulbStyles, images)
+      : new ProceduralBulbRenderer(config.bulb);
     await next.prepare(config.palette, dpr, { glow: config.glow });
     renderer = next;
     preparedFor = spritesKey;
@@ -65,7 +77,7 @@ async function relayout() {
 function computeLayout(W, H) {
   if (config.mode === 'full') {
     const f = layoutFrame(W, H, config);
-    return { bulbs: f.bulbs, cable: f.cable, hooks: f.corners, bands: f.bands };
+    return { bulbs: f.bulbs, cable: f.cable, hooks: f.corners, bands: f.bands, ornaments: ornaments(f) };
   }
   const g = layoutGarland(W, config);
   const cable = [{ type: 'move', x: 0, y: config.anchorY }];
@@ -73,14 +85,23 @@ function computeLayout(W, H) {
     cable.push({ type: 'quad', cx: (arc.x0 + arc.x1) / 2, cy: config.anchorY + 2 * config.sag, x: arc.x1, y: config.anchorY });
   }
   const hooks = g.anchors.map((a) => ({ x: Math.min(Math.max(a.x, hookRadius()), W - hookRadius()), y: a.y }));
-  return { bulbs: g.bulbs, cable, hooks, bands: [{ x: 0, y: 0, w: W, h: H }] };
+  return { bulbs: g.bulbs, cable, hooks, bands: [{ x: 0, y: 0, w: W, h: H }], ornaments: ornaments(g) };
+}
+
+/** Ornaments on the top edge (003 R2), or none without artwork. */
+function ornaments(layout) {
+  const set = config.ornaments;
+  if (!images || (!set.types.length && !set.specials.length)) return [];
+  const hooks = ornamentHooks(layout, config.mode);
+  specials = pickSpecials(config.ornamentSeed, set.specials, hooks.length, ORNAMENT_ART, specials);
+  return layoutOrnaments(hooks, layout.bulbs, config, ORNAMENT_ART, BULB_ART, specials);
 }
 
 function hookRadius() {
   return config.cableWidth * 1.25;
 }
 
-function renderCable({ cable, hooks }) {
+function renderCable({ cable, hooks, ornaments }) {
   const layer = document.createElement('canvas');
   layer.width = canvas.width;
   layer.height = canvas.height;
@@ -104,7 +125,31 @@ function renderCable({ cable, hooks }) {
     c.arc(h.x, h.y, hookRadius(), 0, Math.PI * 2);
     c.fill();
   }
+  // Ornaments never change, so they live here and cost nothing per frame (003 design §5).
+  c.lineWidth = config.cableWidth / 2;
+  for (const o of ornaments) {
+    if (o.drop > 0) {
+      c.beginPath();
+      c.moveTo(o.x, o.y);
+      c.lineTo(o.x, o.y + o.drop + 1);
+      c.stroke();
+    }
+    drawOrnament(c, o);
+  }
   return layer;
+}
+
+/** One ornament: its theme-tinted layer (baubles, bells, snowflakes) under its fixed one. */
+function drawOrnament(c, o) {
+  const art = ORNAMENT_ART[o.type][o.variant];
+  const top = o.y + o.drop;
+  c.imageSmoothingQuality = 'high';
+  if (art.tint) {
+    const color = config.palette[o.colorIndex % config.palette.length];
+    const tinted = tintImage(images.get(art.tint), color, o.w * dpr, o.h * dpr, { light: CONFIG.bulb.coreLight });
+    c.drawImage(tinted, o.left, top, o.w, o.h);
+  }
+  if (art.fixed) c.drawImage(images.get(art.fixed), o.left, top, o.w, o.h);
 }
 
 /** The active effect (005) and its context. */
@@ -134,7 +179,7 @@ function draw(t) {
     ctx.save();
     ctx.translate(b.x, b.y);
     ctx.rotate(b.angle);
-    renderer.draw(ctx, b.colorIndex, bulbBrightness(i, t));
+    renderer.draw(ctx, b.colorIndex, bulbBrightness(i, t), b.styleIndex);
     ctx.restore();
   });
   window.__COZY_FRAMES__++;
@@ -198,7 +243,8 @@ function setPaused(value) {
 function setAppearance(next) {
   const prev = appearance;
   appearance = normalizeAppearance(next);
-  const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow'].some((k) => prev[k] !== appearance[k]);
+  const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow', 'bulbStyle', 'ornaments', 'ornamentSeed']
+    .some((k) => prev[k] !== appearance[k]);
   if (geometryOrSprites) {
     relayout();
   } else if (prev.speed !== appearance.speed || prev.effect !== appearance.effect) {

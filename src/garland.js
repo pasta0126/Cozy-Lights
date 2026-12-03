@@ -6,7 +6,7 @@ import { bulbHeight } from './config.js';
 /**
  * @typedef {{ x0: number, x1: number }} Arc
  * @typedef {{ x: number, y: number }} Anchor
- * @typedef {{ x: number, y: number, angle: number, colorIndex: number }} Bulb
+ * @typedef {{ x: number, y: number, angle: number, colorIndex: number, styleIndex: number }} Bulb
  * @typedef {{ type: 'move' | 'line', x: number, y: number }
  *         | { type: 'quad', cx: number, cy: number, x: number, y: number }} PathCommand
  * @typedef {{ x: number, y: number, w: number, h: number }} Rect
@@ -27,6 +27,7 @@ import { bulbHeight } from './config.js';
 export function layoutGarland(width, config) {
   const edge = layoutEdge(width, config, 0, 0);
   edge.bulbs.forEach((b, i) => (b.colorIndex = i % config.palette.length));
+  assignStyles(edge.bulbs, config);
   return edge;
 }
 
@@ -57,6 +58,7 @@ export function layoutEdge(length, config, lead, start = 0) {
         y: cableY(t, config),
         angle: Math.atan(cableSlope(t, a, config)),
         colorIndex: 0,
+        styleIndex: 0,
       });
     }
   }
@@ -79,7 +81,7 @@ export function layoutEdge(length, config, lead, start = 0) {
  * pointing inward, and straight "corner leads" so bulbs of two edges never
  * overlap at a corner (004 R2.4, design §2).
  *
- * @returns {{ bulbs: Bulb[], cable: PathCommand[], corners: Anchor[], bands: Rect[], lead: number }}
+ * @returns {{ bulbs: Bulb[], cable: PathCommand[], corners: Anchor[], bands: Rect[], lead: number, topAnchors: Anchor[] }}
  */
 export function layoutFrame(W, H, config) {
   const { anchorY, palette } = config;
@@ -97,13 +99,16 @@ export function layoutFrame(W, H, config) {
   const bulbs = [];
   /** @type {PathCommand[]} */
   const cable = [];
+  /** Hooks of the top edge, where ornaments hang (003 R2.3). */
+  let topAnchors = [];
   for (const [i, e] of edges.entries()) {
     // Leads shrink on edges too short for two leads and one arc (004 risk 3).
     const edgeLead = Math.min(lead, Math.max(anchorY, (e.length - config.arcWidth / 2) / 2));
     const local = layoutEdge(e.length, config, edgeLead, anchorY);
+    if (i === 0) topAnchors = local.anchors;
     for (const b of local.bulbs) {
       const [x, y] = e.map(b.x, b.y);
-      bulbs.push({ x, y, angle: b.angle + e.rot, colorIndex: 0 });
+      bulbs.push({ x, y, angle: b.angle + e.rot, colorIndex: 0, styleIndex: 0 });
     }
     for (const c of local.cable) {
       if (c.type === 'move' && i > 0) continue; // continuous: each edge starts where the last ended
@@ -118,6 +123,7 @@ export function layoutFrame(W, H, config) {
   }
 
   assignFrameColors(bulbs, palette.length);
+  assignStyles(bulbs, config);
 
   const corners = [
     { x: anchorY, y: anchorY },
@@ -131,7 +137,7 @@ export function layoutFrame(W, H, config) {
     { x: 0, y: depth, w: depth, h: H - 2 * depth },
     { x: W - depth, y: depth, w: depth, h: H - 2 * depth },
   ].filter((r) => r.w > 0 && r.h > 0);
-  return { bulbs, cable, corners, bands, lead };
+  return { bulbs, cable, corners, bands, lead, topAnchors };
 }
 
 /** Straight cable from each corner before the festoons start (004 design §2). */
@@ -162,6 +168,12 @@ function assignFrameColors(bulbs, paletteSize) {
       }
     }
   }
+}
+
+/** Bulb styles in garland order: one style, or Mix repeating (003 R1.1, design §3). */
+function assignStyles(bulbs, config) {
+  const n = config.bulbStyles?.length ?? 1;
+  bulbs.forEach((b, i) => (b.styleIndex = i % n));
 }
 
 /** Cable height at parameter t ∈ [0,1] of an arc. */
