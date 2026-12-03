@@ -153,6 +153,16 @@ function setPaused(value) {
 
 addEventListener('resize', relayout);
 
+/** Display scale changes (e.g. moving between 100% and 200%) may not fire `resize` (001 T4.2). */
+function watchScale() {
+  const query = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  query.addEventListener('change', () => {
+    relayout();
+    watchScale();
+  }, { once: true });
+}
+watchScale();
+
 const events = window.__TAURI__?.event;
 if (events) {
   events.listen('animation:paused', (e) => setPaused(Boolean(e.payload?.paused)));

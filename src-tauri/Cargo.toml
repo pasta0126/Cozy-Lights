@@ -1,6 +1,6 @@
 [package]
 name = "cozy-lights"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "MIT"
 description = "Cozy animated holiday lights for your desktop"
@@ -16,3 +16,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "macos-private-api", "image-png"] }
 serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+semver = "1"
+serde = { version = "1", features = ["derive"] }

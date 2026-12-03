@@ -52,7 +52,7 @@
 ### T1.3 · Never get in the way
 - [x] `set_ignore_cursor_events(true)`.
 - [x] `focused(false)` + `focusable(false)`.
-- [ ] If Windows still activates the window, apply `WS_EX_NOACTIVATE` (design §11, **risk 3**) — pending Windows test.
+- [x] ~~If Windows still activates the window, apply `WS_EX_NOACTIVATE`~~ Not needed: no focus stealing on Windows (Checkpoint 1).
 - [x] macOS: `ActivationPolicy::Accessory`.
 
 **Covers:** R2.1, R2.2, R2.4, R2.6 · **Done when:** checklist items M1–M6 and W1–W5 pass (see *Manual verification*).
@@ -66,6 +66,7 @@
 **Spike notes (macOS, 2026-12-02):** transparent window confirmed (no background, frame or shadow); strip placed right below the menu bar at full width; process type is `UIElement` (no Dock icon, not in Cmd+Tab); the frontmost app keeps focus after launch.
 
 ### ✅ Checkpoint 1 — Spike go/no-go
+**Passed (2026-12-03):** preview 2 and 3 tested on a 3-monitor Windows PC; transparency, click-through and focus OK. `WS_EX_NOACTIVATE` was not needed.
 User tests the CI build on the Windows PC and the local build on the Mac. If any risk materializes and the mitigation in design §11 does not work, **update `design.md`** before Phase 2.
 
 ---
@@ -136,6 +137,7 @@ User tests the CI build on the Windows PC and the local build on the Mac. If any
 **Phase 2b/3 notes (2026-12-03):** implemented together and checked in headless Chrome at 2× (three sizes, alternation visible). `main.js` waits for a non-zero window size before drawing (found in the headless check: a 0-px canvas made `drawImage` throw). Pending: real check on the 3-monitor Windows PC and on the Mac (checklist M11–M13, W11–W14).
 
 ### ✅ Checkpoint 2 — Look and density
+**Passed (2026-12-03), preview 3:** a garland on every monitor, each within its edges; sizes OK (default Medium kept); 4 bulbs per arc kept; alternation smooth; pause OK; size remembered.
 User reviews the garland on every monitor and both platforms, in the three sizes, and decides the **bulbs per arc** (R3.5) and, if needed, the size factors. Values are updated in `CONFIG` and in the spec. A new GitHub pre-release is published for this review.
 
 ---
@@ -177,7 +179,7 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 **Covers:** R7.1
 
 ### T4.2 · Scale changes in the WebView
-- [ ] Detect `devicePixelRatio` changes → `renderer.prepare()` again, resize the canvas, rebuild the cable cache.
+- [x] Detect `devicePixelRatio` changes → `renderer.prepare()` again, resize the canvas, rebuild the cable cache.
 
 **Covers:** R1.5, R7.1 · **Done when:** moving between 100% and 200% scaling keeps the garland crisp without restarting.
 
@@ -186,10 +188,10 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 ## Phase 5 — Packaging and verification
 
 ### T5.1 · Admin-free bundles
-- [ ] `tauri.conf.json`: bundle targets `dmg` (macOS) and `nsis` (Windows); **no `msi`**.
-- [ ] macOS: ad-hoc signing (`signingIdentity: "-"`), universal binary.
-- [ ] Windows: `nsis.installMode: "currentUser"`; WebView2 via the download bootstrapper.
-- [ ] Final tray icons: monochrome template for the macOS menu bar, color icon for Windows.
+- [x] `tauri.conf.json`: bundle targets `dmg` (macOS) and `nsis` (Windows); **no `msi`**.
+- [x] macOS: ad-hoc signing (`signingIdentity: "-"`), universal binary.
+- [x] Windows: `nsis.installMode: "currentUser"`; WebView2 via the download bootstrapper.
+- [x] Final tray icons: monochrome template for the macOS menu bar, color icon for Windows.
 
 **Covers:** R9.1, R9.2, R9.3, R9.5 · **Done when:** the CI artifacts install and run as a standard (non-admin) user on both platforms (checklist M9, W8–W9).
 
@@ -200,7 +202,7 @@ User reviews the garland on every monitor and both platforms, in the three sizes
 
 **Covers:** R6.3 and the whole spec · **Done when:** every checklist item passes and the measurements are recorded.
 
-### T5.3 · Release v0.1.0
+### T5.3 · ~~Release v0.1.0~~ → superseded by spec 002 (release 1.0.0)
 - [ ] Bump the version to `0.1.0`, tag `v0.1.0`, and publish a GitHub **pre-release** with the `.dmg`, the Windows installer and the portable `.exe`.
 - [ ] Release notes include the Gatekeeper/SmartScreen first-launch instructions.
 

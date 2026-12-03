@@ -39,12 +39,15 @@ A lightweight desktop app that decorates the screen with a garland of animated h
 
 ## Roadmap (tentative)
 
+Renumbered on 2026-12-03 when 002 became the 1.0 release. Spec 001 uses the old numbers: its "phase 002" (images) is now 003, "phase 003" is 004, "phase 004" is 005, and "phase 007" (signing) is 008.
+
 | Phase | Content |
 |-------|---------|
 | 001   | MVP: Top mode (top-edge festoons) on every monitor, three sizes, even/odd alternating animation, tray menu |
-| 002   | Bulbs from user-supplied images (styles) |
-| 003   | Full mode (all edges) |
-| 004   | More animation patterns (e.g. random twinkle, chase) and speed |
-| 005   | Other persistent preferences, launch at login |
-| 006   | Sound |
-| 007   | Packaging, code signing and distribution |
+| 002   | Release 1.0: start at login, update check against GitHub, release workflow, install help |
+| 003   | Bulbs from user-supplied images (styles) |
+| 004   | Full mode (all edges) |
+| 005   | More animation patterns (e.g. random twinkle, chase) and speed |
+| 006   | Other persistent preferences |
+| 007   | Sound |
+| 008   | Code signing and app stores |

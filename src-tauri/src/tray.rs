@@ -1,63 +1,138 @@
-//! System tray / menu bar icon and menu (R5, R10.2).
+//! System tray / menu bar icon and menu (001 R5, R10.2; 002 R1.3, R2.2, R2.6).
 
+use std::sync::Mutex;
+
+use semver::Version;
 use tauri::{
     image::Image,
-    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
+    menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
-    App, Manager,
+    App, AppHandle, Manager, Wry,
 };
+use tauri_plugin_opener::OpenerExt;
 
-use crate::garlands;
 use crate::settings::Size;
+use crate::{autostart, garlands};
 
 const QUIT_ID: &str = "quit";
 const PAUSE_ID: &str = "pause";
+const AUTOSTART_ID: &str = "autostart";
+const CHECK_UPDATES_ID: &str = "check-updates";
+const UPDATE_ID: &str = "update";
 const SIZE_PREFIX: &str = "size:";
 
 const PAUSE_LABEL: &str = "Pause Animation";
 const RESUME_LABEL: &str = "Resume Animation";
 
+/// Menu items that change after the menu is built.
+struct Tray {
+    menu: Menu<Wry>,
+    autostart: CheckMenuItem<Wry>,
+    /// Release page of the newer version, once one is found.
+    update_url: Mutex<Option<String>>,
+}
+
 /// Creates the tray icon. On macOS it uses a monochrome template image so it
 /// adapts to light and dark menu bars; on Windows it uses the app icon.
-pub fn create(app: &App, size: Size) -> tauri::Result<()> {
+pub fn create(app: &App) -> tauri::Result<()> {
+    let handle = app.handle();
+    let settings = garlands::settings(handle);
+
     let pause = MenuItem::with_id(app, PAUSE_ID, PAUSE_LABEL, true, None::<&str>)?;
 
     let size_items = Size::ALL
         .iter()
         .map(|s| {
             let id = format!("{SIZE_PREFIX}{}", s.id());
-            CheckMenuItem::with_id(app, id, s.label(), true, *s == size, None::<&str>)
+            CheckMenuItem::with_id(app, id, s.label(), true, *s == settings.size, None::<&str>)
         })
         .collect::<tauri::Result<Vec<_>>>()?;
-    let size_refs: Vec<&dyn tauri::menu::IsMenuItem<_>> = size_items
+    let size_refs: Vec<&dyn IsMenuItem<Wry>> = size_items
         .iter()
-        .map(|i| i as &dyn tauri::menu::IsMenuItem<_>)
+        .map(|i| i as &dyn IsMenuItem<Wry>)
         .collect();
     let size_menu = Submenu::with_items(app, "Size", true, &size_refs)?;
 
+    let autostart_item = CheckMenuItem::with_id(
+        app,
+        AUTOSTART_ID,
+        "Start at Login",
+        true,
+        autostart::is_enabled(handle),
+        None::<&str>,
+    )?;
+    let check_updates = CheckMenuItem::with_id(
+        app,
+        CHECK_UPDATES_ID,
+        "Check for Updates at Startup",
+        true,
+        settings.check_updates,
+        None::<&str>,
+    )?;
+
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit Cozy Lights", true, None::<&str>)?;
-    let separator = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&pause, &size_menu, &separator, &quit])?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &pause,
+            &size_menu,
+            &PredefinedMenuItem::separator(app)?,
+            &autostart_item,
+            &check_updates,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
+    )?;
+
+    app.manage(Tray {
+        menu: menu.clone(),
+        autostart: autostart_item.clone(),
+        update_url: Mutex::new(None),
+    });
 
     let builder = TrayIconBuilder::with_id("main")
         .tooltip("Cozy Lights")
         .menu(&menu)
         .show_menu_on_left_click(true)
+        // Reflect changes made in the OS settings (002 R1.4) before the menu shows.
+        .on_tray_icon_event(|icon, _event| refresh_autostart(icon.app_handle()))
         .on_menu_event(move |app, event| {
             let id = event.id().as_ref();
-            if id == QUIT_ID {
-                app.exit(0); // R5.3
-            } else if id == PAUSE_ID {
-                let paused = !app.state::<garlands::State>().paused();
-                let _ = pause.set_text(if paused { RESUME_LABEL } else { PAUSE_LABEL });
-                garlands::set_paused(app, paused);
-            } else if let Some(new) = id.strip_prefix(SIZE_PREFIX).and_then(Size::from_id) {
-                // Exactly one size checked, also when the current one is clicked again.
-                for (item, s) in size_items.iter().zip(Size::ALL) {
-                    let _ = item.set_checked(s == new);
+            match id {
+                QUIT_ID => app.exit(0), // 001 R5.3
+                PAUSE_ID => {
+                    let paused = !app.state::<garlands::State>().paused();
+                    let _ = pause.set_text(if paused { RESUME_LABEL } else { PAUSE_LABEL });
+                    garlands::set_paused(app, paused);
                 }
-                if new != app.state::<garlands::State>().size() {
-                    garlands::set_size(app, new);
+                AUTOSTART_ID => {
+                    let wanted = !autostart::is_enabled(app);
+                    let now = autostart::set_enabled(app, wanted);
+                    let _ = autostart_item.set_checked(now);
+                }
+                CHECK_UPDATES_ID => {
+                    let on = !garlands::settings(app).check_updates;
+                    garlands::update_settings(app, |s| s.check_updates = on);
+                    let _ = check_updates.set_checked(on);
+                }
+                UPDATE_ID => {
+                    let url = app.state::<Tray>().update_url.lock().unwrap().clone();
+                    if let Some(url) = url {
+                        if let Err(e) = app.opener().open_url(url, None::<&str>) {
+                            eprintln!("cozy-lights: could not open the release page: {e}");
+                        }
+                    }
+                }
+                _ => {
+                    if let Some(new) = id.strip_prefix(SIZE_PREFIX).and_then(Size::from_id) {
+                        // Exactly one size checked, also when the current one is clicked again.
+                        for (item, s) in size_items.iter().zip(Size::ALL) {
+                            let _ = item.set_checked(s == new);
+                        }
+                        if new != app.state::<garlands::State>().size() {
+                            garlands::set_size(app, new);
+                        }
+                    }
                 }
             }
         });
@@ -75,4 +150,27 @@ pub fn create(app: &App, size: Size) -> tauri::Result<()> {
 
     builder.build(app)?;
     Ok(())
+}
+
+/// Adds "Download Cozy Lights X.Y.Z…" at the top of the menu (002 R2.2). Main thread.
+pub fn show_update(app: &AppHandle, version: &Version, url: String) {
+    let tray = app.state::<Tray>();
+    let first_time = tray.update_url.lock().unwrap().replace(url).is_none();
+    if !first_time {
+        return;
+    }
+    let label = format!("Download Cozy Lights {version}…");
+    let added = MenuItem::with_id(app, UPDATE_ID, label, true, None::<&str>)
+        .and_then(|item| tray.menu.insert(&item, 0))
+        .and_then(|()| PredefinedMenuItem::separator(app))
+        .and_then(|sep| tray.menu.insert(&sep, 1));
+    if let Err(e) = added {
+        eprintln!("cozy-lights: could not add the update item: {e}");
+    }
+}
+
+fn refresh_autostart(app: &AppHandle) {
+    if let Some(tray) = app.try_state::<Tray>() {
+        let _ = tray.autostart.set_checked(autostart::is_enabled(app));
+    }
 }

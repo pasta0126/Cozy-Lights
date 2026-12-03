@@ -8,7 +8,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindowBuilder};
 
 use crate::placement::{self, Placement};
-use crate::settings::{self, Size};
+use crate::settings::{self, Settings, Size};
 
 /// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -23,7 +23,7 @@ pub struct State {
 }
 
 struct Inner {
-    size: Size,
+    settings: Settings,
     paused: bool,
     /// Open garlands: monitor → window label.
     windows: HashMap<MonitorKey, String>,
@@ -31,10 +31,10 @@ struct Inner {
 }
 
 impl State {
-    pub fn new(size: Size) -> Self {
+    pub fn new(settings: Settings) -> Self {
         Self {
             inner: Mutex::new(Inner {
-                size,
+                settings,
                 paused: false,
                 windows: HashMap::new(),
                 next_id: 0,
@@ -43,7 +43,7 @@ impl State {
     }
 
     pub fn size(&self) -> Size {
-        self.inner.lock().unwrap().size
+        self.inner.lock().unwrap().settings.size
     }
 
     pub fn paused(&self) -> bool {
@@ -67,7 +67,7 @@ pub fn sync(app: &AppHandle) {
     };
     let state = app.state::<State>();
     let mut inner = state.inner.lock().unwrap();
-    let (size, paused) = (inner.size, inner.paused);
+    let (size, paused) = (inner.settings.size, inner.paused);
 
     // Create or fix first, close afterwards, so there is never a moment with no window.
     let mut wanted = HashMap::new();
@@ -129,10 +129,25 @@ pub fn start_watcher(app: &AppHandle) {
 
 /// Changes the garland size: saves it, resizes every window, tells the WebViews (R10.2).
 pub fn set_size(app: &AppHandle, size: Size) {
-    app.state::<State>().inner.lock().unwrap().size = size;
-    settings::save(app, size);
+    update_settings(app, |s| s.size = size);
     sync(app); // every window's wanted height changed
     let _ = app.emit("garland:size", serde_json::json!({ "size": size.id() }));
+}
+
+/// Current settings.
+pub fn settings(app: &AppHandle) -> Settings {
+    app.state::<State>().inner.lock().unwrap().settings
+}
+
+/// Changes the settings and saves them.
+pub fn update_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
+    let snapshot = {
+        let state = app.state::<State>();
+        let mut inner = state.inner.lock().unwrap();
+        change(&mut inner.settings);
+        inner.settings
+    };
+    settings::save(app, &snapshot);
 }
 
 /// Pauses or resumes the animation in every window (R4.4).

@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Also used by release.yml to build the release assets.
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -40,6 +42,8 @@ jobs:
         with:
           workspaces: src-tauri -> target
       - run: npm ci
+      - name: Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build .dmg
         run: npm run tauri -- build --target universal-apple-darwin --bundles dmg
       - uses: actions/upload-artifact@v7

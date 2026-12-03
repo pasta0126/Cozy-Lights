@@ -2,24 +2,20 @@
 
 Cozy, animated holiday lights for your desktop. A garland hangs in festoons along the top of the screen while you keep working: clicks pass right through it, it never steals focus and it stays out of your Dock and taskbar.
 
-> **Status:** early development. The MVP specs are approved; implementation has not started yet.
+**[⬇ Download the latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest)** · macOS and Windows · [install help](docs/install-notes.md)
 
 ## Features
 
-**MVP (in progress)**
-- Garland hanging in festoons below the top edge of the screen (*Top mode*)
-- Smooth, random twinkling in multiple colors
+- A garland hanging in festoons along the top of **every monitor**
+- Even and odd bulbs alternate with a smooth cross-fade
+- Three sizes: Small, Medium and Large
 - Transparent and click-through: it never gets in your way
-- Controlled from the menu bar (macOS) / system tray (Windows): pause, resume, quit
-- Lightweight: capped at 30 fps, and nothing is redrawn while paused
+- Controlled from the menu bar (macOS) / system tray (Windows): pause, size, start at login, update check, quit
+- Starts at login, and tells you when a new version is out
+- Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused
 - No administrator rights and no system permissions needed
 
-**Planned**
-- Custom bulb styles from images
-- *Full mode*: lights along all four edges, on every monitor
-- Animation patterns and speed control
-- Persistent preferences and launch at login
-- Optional sound
+**Planned:** custom bulb styles from images, lights along all four edges, more animation patterns, optional sound.
 
 ## Platforms
 
@@ -43,6 +39,7 @@ This project follows **spec-driven development**: every feature is specified in 
 | [specs/README.md](specs/README.md) | Workflow and feature index |
 | [specs/00-product.md](specs/00-product.md) | Vision, principles and roadmap |
 | [specs/001-mvp-top-mode/](specs/001-mvp-top-mode/) | MVP requirements, design and tasks |
+| [specs/002-release-1.0/](specs/002-release-1.0/) | Release 1.0: start at login, update check, releases |
 
 ### Prerequisites
 
@@ -58,14 +55,23 @@ npm run dev      # run in development mode
 npm run build    # build installers for the current platform
 ```
 
+### Release
+
+1. Add a `## [X.Y.Z]` entry to [CHANGELOG.md](CHANGELOG.md) and set the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+2. Push a tag `vX.Y.Z` (or `vX.Y.Z-rc.N` for a pre-release). The **Release** workflow builds and publishes it.
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
 ## Installation
 
-Release builds are not available yet. They will not require administrator rights:
+Download the files from the [latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest):
 
-- **macOS:** a `.dmg`; drag *Cozy Lights* to any folder, such as `~/Applications`.
-- **Windows:** a per-user installer (no UAC prompt) or a portable `.exe`.
+- **macOS:** `CozyLights-X.Y.Z-macos-universal.dmg` — drag *Cozy Lights* to Applications.
+- **Windows:** `CozyLights-X.Y.Z-windows-setup.exe` (per-user installer, no UAC prompt) or `CozyLights-X.Y.Z-windows-portable.exe`.
 
-Builds are not code-signed yet, so the first launch shows a system warning. On macOS, right-click the app → **Open**. On Windows, click **More info** → **Run anyway**.
+The builds are not signed with a paid certificate, so Windows SmartScreen and macOS Gatekeeper show a warning the first time. **[Step-by-step help for every warning, start at login, updates and uninstalling](docs/install-notes.md).**
 
 ## License
 

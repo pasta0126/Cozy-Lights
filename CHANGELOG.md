@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
+
+## [1.0.0] - 2026-12-03
+
+First release.
+
+- A garland of lights hanging in festoons along the top of **every monitor**, transparent and click-through: it never takes focus and stays out of the Dock and taskbar.
+- Even and odd bulbs alternate with a smooth cross-fade, in sync on all monitors.
+- Three sizes: Small, Medium (default) and Large.
+- Menu bar / tray menu: Pause/Resume Animation, Size, Start at Login, Check for Updates at Startup, Quit.
+- Starts at login (on by default; can be turned off).
+- Checks GitHub for a new version at startup and tells you; never installs anything by itself.
+- Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused.
+- macOS (Apple Silicon and Intel) and Windows 10/11, no administrator rights needed.

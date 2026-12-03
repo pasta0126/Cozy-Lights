@@ -1,0 +1,103 @@
+name: Release
+
+# Publishes a GitHub Release when a version tag is pushed (002 R3.2, design §5).
+#   vX.Y.Z       → release (the update check announces it)
+#   vX.Y.Z-rc.N  → pre-release (ignored by the update check)
+# The app version (package.json, Cargo.toml, tauri.conf.json) must be X.Y.Z,
+# and CHANGELOG.md must have a "## [X.Y.Z]" entry.
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check version and changelog
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Parse the tag and compare versions
+        id: v
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          [[ "$TAG" =~ ^v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))(-[0-9A-Za-z.-]+)?$ ]] \
+            || { echo "::error::'$TAG' is not vX.Y.Z or vX.Y.Z-suffix"; exit 1; }
+          VERSION="${BASH_REMATCH[1]}"
+          PRE=false; [ -n "${BASH_REMATCH[5]}" ] && PRE=true
+          PKG=$(jq -r .version package.json)
+          CONF=$(jq -r .version src-tauri/tauri.conf.json)
+          CARGO=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          for v in "$PKG" "$CONF" "$CARGO"; do
+            [ "$v" = "$VERSION" ] || { echo "::error::version mismatch: tag $VERSION, package.json $PKG, tauri.conf.json $CONF, Cargo.toml $CARGO"; exit 1; }
+          done
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+      - name: Release notes (changelog entry + install notes)
+        shell: bash
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir -p notes
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > notes/release.md
+          [ -s notes/release.md ] || { echo "::error::CHANGELOG.md has no '## [$VERSION]' entry"; exit 1; }
+          { echo; echo '---'; echo; sed "s/X\.Y\.Z/$VERSION/g" docs/install-notes.md; } >> notes/release.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: notes/release.md
+
+  build:
+    name: Build
+    needs: check
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    name: Publish GitHub Release
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dl
+      - name: Rename assets (002 R3.3)
+        shell: bash
+        run: |
+          mkdir out
+          cp dl/cozy-lights-macos-universal/*.dmg            "out/CozyLights-$VERSION-macos-universal.dmg"
+          cp dl/cozy-lights-windows-installer/*-setup.exe    "out/CozyLights-$VERSION-windows-setup.exe"
+          cp dl/cozy-lights-windows-portable/cozy-lights.exe "out/CozyLights-$VERSION-windows-portable.exe"
+          ls -l out
+      - name: Create or update the release
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          FLAGS=()
+          [ "$PRERELEASE" = true ] && FLAGS+=(--prerelease)
+          TITLE="Cozy Lights ${TAG#v}"
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber -R "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --title "$TITLE" --notes-file dl/release-notes/release.md -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" out/* --title "$TITLE" --notes-file dl/release-notes/release.md \
+              --verify-tag "${FLAGS[@]}" -R "$GITHUB_REPOSITORY"
+          fi
