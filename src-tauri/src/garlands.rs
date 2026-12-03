@@ -10,7 +10,7 @@ use tauri::{
 };
 
 use crate::placement::{self, Placement};
-use crate::settings::{self, Layer, Settings, Size};
+use crate::settings::{self, Layer, Settings};
 
 /// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -44,10 +44,6 @@ impl State {
         }
     }
 
-    pub fn size(&self) -> Size {
-        self.inner.lock().unwrap().settings.size
-    }
-
     pub fn paused(&self) -> bool {
         self.inner.lock().unwrap().paused
     }
@@ -69,13 +65,13 @@ pub fn sync(app: &AppHandle) {
     };
     let state = app.state::<State>();
     let mut inner = state.inner.lock().unwrap();
-    let (size, layer, paused) = (inner.settings.size, inner.settings.layer, inner.paused);
+    let (settings, paused) = (inner.settings, inner.paused);
 
     // Create or fix first, close afterwards, so there is never a moment with no window.
     let mut wanted = HashMap::new();
     for monitor in &monitors {
         let k = key(monitor);
-        let p = placement::compute(monitor, size);
+        let p = placement::compute(monitor, settings.size, settings.mode);
         let existing = inner
             .windows
             .get(&k)
@@ -90,7 +86,7 @@ pub fn sync(app: &AppHandle) {
                 // New monitor, or a window closed by someone else (R7.2).
                 let label = format!("lights-top-{}", inner.next_id);
                 inner.next_id += 1;
-                match create_window(app, &label, p, size, layer, paused) {
+                match create_window(app, &label, p, settings, paused) {
                     Ok(()) => {
                         inner.windows.insert(k.clone(), label);
                     }
@@ -129,11 +125,13 @@ pub fn start_watcher(app: &AppHandle) {
     });
 }
 
-/// Changes the garland size: saves it, resizes every window, tells the WebViews (R10.2).
-pub fn set_size(app: &AppHandle, size: Size) {
-    update_settings(app, |s| s.size = size);
-    sync(app); // every window's wanted height changed
-    let _ = app.emit("garland:size", serde_json::json!({ "size": size.id() }));
+/// Changes appearance settings (size, edges, colors, bulbs, speed, glow): saves
+/// them, re-places every window (size and edges change its geometry), then tells
+/// the WebViews (001 R10.2, 004 R1.2, 006 R5.1).
+pub fn set_appearance(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
+    update_settings(app, change);
+    sync(app);
+    let _ = app.emit("garland:appearance", settings(app).appearance());
 }
 
 /// Moves every garland on top of windows or to the desktop (002 R6.2).
@@ -194,16 +192,14 @@ fn create_window(
     app: &AppHandle,
     label: &str,
     p: Placement,
-    size: Size,
-    layer: Layer,
+    settings: Settings,
     paused: bool,
 ) -> tauri::Result<()> {
     // Initial state for main.js, available before it runs.
-    let init = format!(
-        "window.__COZY__ = {{ size: {:?}, paused: {} }};",
-        size.id(),
-        paused
-    );
+    let mut state = settings.appearance();
+    state["paused"] = serde_json::json!(paused);
+    let init = format!("window.__COZY__ = {state};");
+    let layer = settings.layer;
     let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
         .title("Cozy Lights")
         .initialization_script(&init)

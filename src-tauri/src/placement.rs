@@ -2,7 +2,7 @@
 
 use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
 
-use crate::settings::Size;
+use crate::settings::{Mode, Size};
 
 /// Height of the Top-mode strip in logical pixels for the Large size (R3.6).
 /// Must match `CONFIG.stripHeight` in `src/config.js` (checked by `tests/config.test.js`).
@@ -21,15 +21,20 @@ pub struct Placement {
     pub height: u32,
 }
 
-/// Computes the strip geometry from a monitor's work area, which excludes
-/// the macOS menu bar and the Windows taskbar.
-pub fn compute(monitor: &Monitor, size: Size) -> Placement {
+/// Computes the window geometry from a monitor's work area, which excludes
+/// the macOS menu bar and Dock and the Windows taskbar: a strip at its top
+/// (Top mode) or the whole work area (Full mode, 004 design §1).
+pub fn compute(monitor: &Monitor, size: Size, mode: Mode) -> Placement {
     let area = monitor.work_area();
+    let height = match mode {
+        Mode::Top => (STRIP_HEIGHT_LOGICAL * size.factor() * monitor.scale_factor()).round() as u32,
+        Mode::Full => area.size.height,
+    };
     Placement {
         x: area.position.x,
         y: area.position.y,
         width: area.size.width,
-        height: (STRIP_HEIGHT_LOGICAL * size.factor() * monitor.scale_factor()).round() as u32,
+        height,
     }
 }
 

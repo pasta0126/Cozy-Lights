@@ -2,6 +2,15 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-12-03
+
+- **All Edges:** the garland can now run along all four edges of every monitor, like a frame, with the bulbs pointing inward (menu **Edges → All Edges**).
+- **Colors:** Classic, Warm White, Cool White, Red & Green, Blue & White.
+- **Bulbs per Arc:** 3, 4, 5 or 6.
+- **Speed:** Slow, Normal or Fast alternation; changes blend in smoothly.
+- **Glow:** Soft, Normal or Strong halo.
+- Every choice is remembered; the defaults look exactly like 1.0.
+
 ## [1.0.1] - 2026-12-03
 
 - Install notes: in *On Desktop Only* mode, Windows **Win+D** keeps the lights visible.

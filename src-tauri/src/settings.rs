@@ -1,4 +1,4 @@
-//! App settings and the settings file (001 design §13, 002 design §4).
+//! App settings and the settings file (001 design §13, 002 §4, 004 §4, 006 §1).
 
 use std::fs;
 
@@ -7,21 +7,55 @@ use tauri::{AppHandle, Manager};
 
 const FILE_NAME: &str = "settings.json";
 
-/// Garland size (001 R10.1). Factors must match `SIZES` in `src/config.js`
-/// (checked by `tests/config.test.js`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Size {
-    Small,
-    Medium,
-    Large,
+/// A setting with a fixed list of choices, shown as a tray submenu.
+pub trait Choice: Copy + PartialEq + Send + Sync + 'static {
+    const ALL: &'static [Self];
+    /// Identifier in settings.json, events and the frontend.
+    fn id(self) -> &'static str;
+    /// Label in the tray menu.
+    fn label(self) -> &'static str;
+    fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|c| c.id() == id)
+    }
+}
+
+/// Defines a `Choice` enum: `Variant => "id", "Label"`. The ids are checked
+/// against `src/config.js` by `tests/config.test.js`.
+macro_rules! choice_enum {
+    {
+        $(#[$meta:meta])*
+        pub enum $name:ident { $($variant:ident => $id:literal, $label:literal),+ $(,)? }
+    } => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum $name { $($variant),+ }
+
+        impl Choice for $name {
+            const ALL: &'static [Self] = &[$($name::$variant),+];
+            fn id(self) -> &'static str {
+                match self { $($name::$variant => $id),+ }
+            }
+            fn label(self) -> &'static str {
+                match self { $($name::$variant => $label),+ }
+            }
+        }
+    };
+}
+
+choice_enum! {
+    /// Garland size (001 R10.1).
+    pub enum Size {
+        Small => "small", "Small",
+        Medium => "medium", "Medium",
+        Large => "large", "Large",
+    }
 }
 
 impl Size {
-    pub const ALL: [Size; 3] = [Size::Small, Size::Medium, Size::Large];
     /// Default size on first launch (001 R10.3).
     pub const DEFAULT: Size = Size::Medium;
 
-    /// Scale applied to every garland length.
+    /// Scale applied to every garland length. Must match `SIZES` in `src/config.js`.
     pub fn factor(self) -> f64 {
         match self {
             Size::Small => 0.5,
@@ -29,69 +63,79 @@ impl Size {
             Size::Large => 1.0,
         }
     }
+}
 
-    /// Identifier used in settings.json, events and the frontend.
-    pub fn id(self) -> &'static str {
-        match self {
-            Size::Small => "small",
-            Size::Medium => "medium",
-            Size::Large => "large",
-        }
-    }
-
-    /// Label in the tray menu.
-    pub fn label(self) -> &'static str {
-        match self {
-            Size::Small => "Small",
-            Size::Medium => "Medium",
-            Size::Large => "Large",
-        }
-    }
-
-    pub fn from_id(id: &str) -> Option<Size> {
-        Size::ALL.into_iter().find(|s| s.id() == id)
+choice_enum! {
+    /// Where the garlands sit in the window stack (002 R6).
+    pub enum Layer {
+        Top => "top", "On Top of Windows",
+        Desktop => "desktop", "On Desktop Only",
     }
 }
 
-/// Where the garlands sit in the window stack (002 R6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Layer {
-    /// Above regular windows (default, 002 R6.3).
-    Top,
-    /// Above the wallpaper, below every app window.
-    Desktop,
+choice_enum! {
+    /// Top edge only, or all four edges (004 R1).
+    pub enum Mode {
+        Top => "top", "Top Only",
+        Full => "full", "All Edges",
+    }
 }
 
-impl Layer {
-    pub const ALL: [Layer; 2] = [Layer::Top, Layer::Desktop];
-    pub const DEFAULT: Layer = Layer::Top;
-
-    pub fn id(self) -> &'static str {
-        match self {
-            Layer::Top => "top",
-            Layer::Desktop => "desktop",
-        }
+choice_enum! {
+    /// Color theme (006 R1).
+    pub enum Theme {
+        Classic => "classic", "Classic",
+        WarmWhite => "warm-white", "Warm White",
+        CoolWhite => "cool-white", "Cool White",
+        RedGreen => "red-green", "Red & Green",
+        BlueWhite => "blue-white", "Blue & White",
     }
+}
 
-    pub fn label(self) -> &'static str {
-        match self {
-            Layer::Top => "On Top of Windows",
-            Layer::Desktop => "On Desktop Only",
-        }
+choice_enum! {
+    /// Bulbs on each festoon (006 R2).
+    pub enum BulbsPerArc {
+        Three => "3", "3",
+        Four => "4", "4",
+        Five => "5", "5",
+        Six => "6", "6",
     }
+}
 
-    pub fn from_id(id: &str) -> Option<Layer> {
-        Layer::ALL.into_iter().find(|l| l.id() == id)
+impl BulbsPerArc {
+    pub fn count(self) -> u64 {
+        self.id().parse().unwrap_or(4)
+    }
+}
+
+choice_enum! {
+    /// Animation speed (006 R3).
+    pub enum Speed {
+        Slow => "slow", "Slow",
+        Normal => "normal", "Normal",
+        Fast => "fast", "Fast",
+    }
+}
+
+choice_enum! {
+    /// Halo strength (006 R4).
+    pub enum Glow {
+        Soft => "soft", "Soft",
+        Normal => "normal", "Normal",
+        Strong => "strong", "Strong",
     }
 }
 
 /// Everything the app remembers between runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
-    /// Garland size (001 R10).
     pub size: Size,
-    /// On top of windows or on the desktop only (002 R6).
     pub layer: Layer,
+    pub mode: Mode,
+    pub theme: Theme,
+    pub bulbs_per_arc: BulbsPerArc,
+    pub speed: Speed,
+    pub glow: Glow,
     /// Whether the first-run "start at login" has been done (002 R1.2, R1.4).
     pub autostart_initialized: bool,
     /// Whether to check GitHub for a new version at startup (002 R2.6).
@@ -99,14 +143,27 @@ pub struct Settings {
 }
 
 impl Default for Settings {
+    /// The 1.0 look (006 R5.2).
     fn default() -> Self {
         Settings {
             size: Size::DEFAULT,
-            layer: Layer::DEFAULT,
+            layer: Layer::Top,
+            mode: Mode::Top,
+            theme: Theme::Classic,
+            bulbs_per_arc: BulbsPerArc::Four,
+            speed: Speed::Normal,
+            glow: Glow::Normal,
             autostart_initialized: false,
             check_updates: true,
         }
     }
+}
+
+fn choice<C: Choice>(v: &Value, key: &str, default: C) -> C {
+    v.get(key)
+        .and_then(Value::as_str)
+        .and_then(C::from_id)
+        .unwrap_or(default)
 }
 
 impl Settings {
@@ -118,16 +175,17 @@ impl Settings {
             return d;
         };
         Settings {
-            size: v
-                .get("size")
-                .and_then(Value::as_str)
-                .and_then(Size::from_id)
-                .unwrap_or(d.size),
-            layer: v
-                .get("layer")
-                .and_then(Value::as_str)
-                .and_then(Layer::from_id)
-                .unwrap_or(d.layer),
+            size: choice(&v, "size", d.size),
+            layer: choice(&v, "layer", d.layer),
+            mode: choice(&v, "mode", d.mode),
+            theme: choice(&v, "theme", d.theme),
+            bulbs_per_arc: v
+                .get("bulbsPerArc")
+                .and_then(Value::as_u64)
+                .and_then(|n| BulbsPerArc::from_id(&n.to_string()))
+                .unwrap_or(d.bulbs_per_arc),
+            speed: choice(&v, "speed", d.speed),
+            glow: choice(&v, "glow", d.glow),
             autostart_initialized: v
                 .get("autostartInitialized")
                 .and_then(Value::as_bool)
@@ -139,13 +197,23 @@ impl Settings {
         }
     }
 
-    pub fn to_json(self) -> String {
-        let v = json!({
+    /// What the WebViews need to draw (event `garland:appearance`, 004 §4).
+    pub fn appearance(self) -> Value {
+        json!({
             "size": self.size.id(),
-            "layer": self.layer.id(),
-            "autostartInitialized": self.autostart_initialized,
-            "checkUpdates": self.check_updates,
-        });
+            "mode": self.mode.id(),
+            "theme": self.theme.id(),
+            "bulbsPerArc": self.bulbs_per_arc.count(),
+            "speed": self.speed.id(),
+            "glow": self.glow.id(),
+        })
+    }
+
+    pub fn to_json(self) -> String {
+        let mut v = self.appearance();
+        v["layer"] = json!(self.layer.id());
+        v["autostartInitialized"] = json!(self.autostart_initialized);
+        v["checkUpdates"] = json!(self.check_updates);
         format!("{v:#}\n")
     }
 }
@@ -187,15 +255,17 @@ mod tests {
     #[test]
     fn invalid_fields_fall_back_one_by_one() {
         let s = Settings::from_json(
-            r#"{"size":"huge","autostartInitialized":true,"checkUpdates":"yes"}"#,
+            r#"{"size":"huge","autostartInitialized":true,"checkUpdates":"yes","bulbsPerArc":9,"theme":"red-green"}"#,
         );
         assert_eq!(s.size, Size::Medium);
         assert!(s.autostart_initialized);
         assert!(s.check_updates);
+        assert_eq!(s.bulbs_per_arc, BulbsPerArc::Four);
+        assert_eq!(s.theme, Theme::RedGreen);
     }
 
     #[test]
-    fn old_001_file_is_read() {
+    fn old_files_are_read() {
         let s = Settings::from_json(r#"{ "size": "large" }"#);
         assert_eq!(
             s,
@@ -219,10 +289,26 @@ mod tests {
     }
 
     #[test]
+    fn bulbs_per_arc_is_a_number() {
+        let s = Settings::from_json(r#"{"bulbsPerArc":6}"#);
+        assert_eq!(s.bulbs_per_arc, BulbsPerArc::Six);
+        assert_eq!(s.appearance()["bulbsPerArc"], 6);
+        assert_eq!(
+            Settings::from_json(r#"{"bulbsPerArc":"6"}"#).bulbs_per_arc,
+            BulbsPerArc::Four
+        );
+    }
+
+    #[test]
     fn round_trip() {
         let s = Settings {
             size: Size::Small,
             layer: Layer::Desktop,
+            mode: Mode::Full,
+            theme: Theme::BlueWhite,
+            bulbs_per_arc: BulbsPerArc::Three,
+            speed: Speed::Fast,
+            glow: Glow::Strong,
             autostart_initialized: true,
             check_updates: false,
         };

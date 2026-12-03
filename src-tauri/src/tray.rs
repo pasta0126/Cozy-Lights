@@ -11,7 +11,7 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-use crate::settings::{Layer, Size};
+use crate::settings::{Choice, Settings};
 use crate::{autostart, garlands};
 
 const QUIT_ID: &str = "quit";
@@ -19,8 +19,6 @@ const PAUSE_ID: &str = "pause";
 const AUTOSTART_ID: &str = "autostart";
 const CHECK_UPDATES_ID: &str = "check-updates";
 const UPDATE_ID: &str = "update";
-const SIZE_PREFIX: &str = "size:";
-const LAYER_PREFIX: &str = "layer:";
 
 const PAUSE_LABEL: &str = "Pause Animation";
 const RESUME_LABEL: &str = "Resume Animation";
@@ -41,31 +39,31 @@ pub fn create(app: &App) -> tauri::Result<()> {
 
     let pause = MenuItem::with_id(app, PAUSE_ID, PAUSE_LABEL, true, None::<&str>)?;
 
-    let size_items = Size::ALL
-        .iter()
-        .map(|s| {
-            let id = format!("{SIZE_PREFIX}{}", s.id());
-            CheckMenuItem::with_id(app, id, s.label(), true, *s == settings.size, None::<&str>)
-        })
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let size_refs: Vec<&dyn IsMenuItem<Wry>> = size_items
-        .iter()
-        .map(|i| i as &dyn IsMenuItem<Wry>)
-        .collect();
-    let size_menu = Submenu::with_items(app, "Size", true, &size_refs)?;
-
-    let layer_items = Layer::ALL
-        .iter()
-        .map(|l| {
-            let id = format!("{LAYER_PREFIX}{}", l.id());
-            CheckMenuItem::with_id(app, id, l.label(), true, *l == settings.layer, None::<&str>)
-        })
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let layer_refs: Vec<&dyn IsMenuItem<Wry>> = layer_items
-        .iter()
-        .map(|i| i as &dyn IsMenuItem<Wry>)
-        .collect();
-    let layer_menu = Submenu::with_items(app, "Show Lights", true, &layer_refs)?;
+    let choices = vec![
+        choice_menu(app, "Size", settings.size, |app, v| {
+            appearance(app, |s| s.size == v, |s| s.size = v)
+        })?,
+        choice_menu(app, "Edges", settings.mode, |app, v| {
+            appearance(app, |s| s.mode == v, |s| s.mode = v)
+        })?,
+        choice_menu(app, "Show Lights", settings.layer, |app, v| {
+            if garlands::settings(app).layer != v {
+                garlands::set_layer(app, v);
+            }
+        })?,
+        choice_menu(app, "Colors", settings.theme, |app, v| {
+            appearance(app, |s| s.theme == v, |s| s.theme = v)
+        })?,
+        choice_menu(app, "Bulbs per Arc", settings.bulbs_per_arc, |app, v| {
+            appearance(app, |s| s.bulbs_per_arc == v, |s| s.bulbs_per_arc = v)
+        })?,
+        choice_menu(app, "Speed", settings.speed, |app, v| {
+            appearance(app, |s| s.speed == v, |s| s.speed = v)
+        })?,
+        choice_menu(app, "Glow", settings.glow, |app, v| {
+            appearance(app, |s| s.glow == v, |s| s.glow = v)
+        })?,
+    ];
 
     let autostart_item = CheckMenuItem::with_id(
         app,
@@ -85,19 +83,17 @@ pub fn create(app: &App) -> tauri::Result<()> {
     )?;
 
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit Cozy Lights", true, None::<&str>)?;
-    let menu = Menu::with_items(
-        app,
-        &[
-            &pause,
-            &size_menu,
-            &layer_menu,
-            &PredefinedMenuItem::separator(app)?,
-            &autostart_item,
-            &check_updates,
-            &PredefinedMenuItem::separator(app)?,
-            &quit,
-        ],
-    )?;
+    let menu = Menu::with_items(app, &[&pause])?;
+    for c in &choices {
+        menu.append(&c.submenu)?;
+    }
+    menu.append_items(&[
+        &PredefinedMenuItem::separator(app)?,
+        &autostart_item,
+        &check_updates,
+        &PredefinedMenuItem::separator(app)?,
+        &quit,
+    ])?;
 
     app.manage(Tray {
         menu: menu.clone(),
@@ -139,21 +135,8 @@ pub fn create(app: &App) -> tauri::Result<()> {
                     }
                 }
                 _ => {
-                    if let Some(new) = id.strip_prefix(LAYER_PREFIX).and_then(Layer::from_id) {
-                        for (item, l) in layer_items.iter().zip(Layer::ALL) {
-                            let _ = item.set_checked(l == new);
-                        }
-                        if new != garlands::settings(app).layer {
-                            garlands::set_layer(app, new);
-                        }
-                    } else if let Some(new) = id.strip_prefix(SIZE_PREFIX).and_then(Size::from_id) {
-                        // Exactly one size checked, also when the current one is clicked again.
-                        for (item, s) in size_items.iter().zip(Size::ALL) {
-                            let _ = item.set_checked(s == new);
-                        }
-                        if new != app.state::<garlands::State>().size() {
-                            garlands::set_size(app, new);
-                        }
+                    if let Some(c) = choices.iter().find(|c| id.starts_with(&c.prefix)) {
+                        c.select(app, &id[c.prefix.len()..]);
                     }
                 }
             }
@@ -194,5 +177,70 @@ pub fn show_update(app: &AppHandle, version: &Version, url: String) {
 fn refresh_autostart(app: &AppHandle) {
     if let Some(tray) = app.try_state::<Tray>() {
         let _ = tray.autostart.set_checked(autostart::is_enabled(app));
+    }
+}
+
+/// A tray submenu of check items for one `Choice` setting (006 design §5).
+struct ChoiceMenu {
+    submenu: Submenu<Wry>,
+    /// Prefix of the item ids: `"<title>:"`.
+    prefix: String,
+    items: Vec<(&'static str, CheckMenuItem<Wry>)>,
+    apply: ApplyFn,
+}
+
+/// Applies the picked choice, given its id.
+type ApplyFn = Box<dyn Fn(&AppHandle, &str) + Send + Sync>;
+
+impl ChoiceMenu {
+    /// Checks exactly the picked item (also when it was already current) and applies it.
+    fn select(&self, app: &AppHandle, id: &str) {
+        for (item_id, item) in &self.items {
+            let _ = item.set_checked(*item_id == id);
+        }
+        (self.apply)(app, id);
+    }
+}
+
+fn choice_menu<C: Choice>(
+    app: &App,
+    title: &str,
+    current: C,
+    apply: fn(&AppHandle, C),
+) -> tauri::Result<ChoiceMenu> {
+    let prefix = format!("{title}:");
+    let items = C::ALL
+        .iter()
+        .map(|c| {
+            let item_id = format!("{prefix}{}", c.id());
+            CheckMenuItem::with_id(app, item_id, c.label(), true, *c == current, None::<&str>)
+                .map(|item| (c.id(), item))
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let refs: Vec<&dyn IsMenuItem<Wry>> = items
+        .iter()
+        .map(|(_, i)| i as &dyn IsMenuItem<Wry>)
+        .collect();
+    let submenu = Submenu::with_items(app, title, true, &refs)?;
+    Ok(ChoiceMenu {
+        submenu,
+        prefix,
+        items,
+        apply: Box::new(move |app, id| {
+            if let Some(c) = C::from_id(id) {
+                apply(app, c);
+            }
+        }),
+    })
+}
+
+/// Applies an appearance change unless it is already current.
+fn appearance(
+    app: &AppHandle,
+    is_current: impl Fn(&Settings) -> bool,
+    change: impl FnOnce(&mut Settings),
+) {
+    if !is_current(&garlands::settings(app)) {
+        garlands::set_appearance(app, change);
     }
 }

@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CONFIG, SIZES, DEFAULT_SIZE, scaledConfig, bulbHeight } from '../src/config.js';
+import {
+  CONFIG, SIZES, DEFAULT_SIZE, scaledConfig, bulbHeight, appearanceConfig, normalizeAppearance,
+  DEFAULT_APPEARANCE, THEMES, BULBS_PER_ARC, SPEEDS, GLOWS, MODES,
+} from '../src/config.js';
 import { layoutGarland } from '../src/garland.js';
 
 const rust = (file) => readFileSync(new URL(`../src-tauri/src/${file}`, import.meta.url), 'utf8');
@@ -58,4 +61,33 @@ test('every size fits its strip (vertical budget)', () => {
       }
     }
   }
+});
+
+test('appearanceConfig with defaults is the 1.0 look (006 R5.2)', () => {
+  const c = appearanceConfig(CONFIG, {});
+  assert.deepEqual(c.palette, CONFIG.palette);
+  assert.equal(c.bulbsPerArc, CONFIG.bulbsPerArc);
+  assert.deepEqual(c.animation, CONFIG.animation);
+  assert.equal(c.glow, 1);
+  assert.equal(c.arcWidth, scaledConfig(CONFIG, 'medium').arcWidth);
+});
+
+test('unknown appearance values fall back one by one', () => {
+  const n = normalizeAppearance({ size: 'toString', theme: 'neon', bulbsPerArc: 9, speed: 'fast', glow: null });
+  assert.deepEqual(n, { ...DEFAULT_APPEARANCE, speed: 'fast' });
+});
+
+test('appearance ids match settings.rs (006 design §1)', () => {
+  const src = rust('settings.rs');
+  const ids = (name) => {
+    const block = src.match(new RegExp(`choice_enum!\\s*\\{[^}]*?pub enum ${name}\\s*\\{[^}]*\\}`));
+    assert.ok(block, `choice_enum ${name} in settings.rs`);
+    return [...block[0].matchAll(/=> "([^"]+)"/g)].map((m) => m[1]);
+  };
+  assert.deepEqual(ids('Size').sort(), Object.keys(SIZES).sort());
+  assert.deepEqual(ids('Mode').sort(), [...MODES].sort());
+  assert.deepEqual(ids('Theme').sort(), Object.keys(THEMES).sort());
+  assert.deepEqual(ids('BulbsPerArc').map(Number).sort(), [...BULBS_PER_ARC].sort());
+  assert.deepEqual(ids('Speed').sort(), Object.keys(SPEEDS).sort());
+  assert.deepEqual(ids('Glow').sort(), Object.keys(GLOWS).sort());
 });

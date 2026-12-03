@@ -41,14 +41,53 @@ export const CONFIG = {
     socketColor: '#24402a',
   },
 
-  /** Bulb colors, assigned cyclically along the garland. (R4.3) */
-  palette: [
-    '#ff3b30', // red
-    '#34c759', // green
-    '#2f7bff', // blue
-    '#ffcc00', // yellow
-    '#ffe2a8', // warm white
-  ],
+  /** Bulb colors, assigned cyclically along the garland (001 R4.3). The Classic theme. */
+  palette: ['#ff3b30', '#34c759', '#2f7bff', '#ffcc00', '#ffe2a8'],
+
+  /** Strength of the halo around lit bulbs (006 R4). */
+  glow: 1,
+};
+
+const RED = '#ff3b30';
+const GREEN = '#34c759';
+const BLUE = '#2f7bff';
+const YELLOW = '#ffcc00';
+const WARM_WHITE = '#ffe2a8';
+const COOL_WHITE = '#e6f0ff';
+
+/** Color themes (006 R1). Ids must match `Theme` in src-tauri/src/settings.rs. */
+export const THEMES = {
+  classic: [RED, GREEN, BLUE, YELLOW, WARM_WHITE],
+  'warm-white': [WARM_WHITE],
+  'cool-white': [COOL_WHITE],
+  'red-green': [RED, GREEN],
+  'blue-white': [BLUE, COOL_WHITE],
+};
+
+/** Bulbs per arc choices (006 R2). Must match `BulbsPerArc` in settings.rs. */
+export const BULBS_PER_ARC = [3, 4, 5, 6];
+
+/** Animation speeds in ms (006 R3). Ids must match `Speed` in settings.rs. */
+export const SPEEDS = {
+  slow: { hold: 4000, fade: 1500 },
+  normal: { hold: 2000, fade: 1000 },
+  fast: { hold: 1000, fade: 500 },
+};
+
+/** Halo strength factors (006 R4). Ids must match `Glow` in settings.rs. */
+export const GLOWS = { soft: 0.55, normal: 1, strong: 1.5 };
+
+/** Edge modes (004 R1). Ids must match `Mode` in settings.rs. */
+export const MODES = ['top', 'full'];
+
+/** The 1.0 look: what every missing or invalid choice falls back to (006 R5.2). */
+export const DEFAULT_APPEARANCE = {
+  size: 'medium',
+  mode: 'top',
+  theme: 'classic',
+  bulbsPerArc: 4,
+  speed: 'normal',
+  glow: 'normal',
 };
 
 /** Garland sizes (R10.1). Must match `Size::factor()` in src-tauri/src/settings.rs. */
@@ -62,7 +101,7 @@ export const DEFAULT_SIZE = 'medium';
  * Bulbs per arc, frame rate, timings and colors are not scaled.
  */
 export function scaledConfig(config, size) {
-  const f = SIZES[size] ?? SIZES[DEFAULT_SIZE];
+  const f = Object.hasOwn(SIZES, size) ? SIZES[size] : SIZES[DEFAULT_SIZE];
   const { bulb } = config;
   return {
     ...config,
@@ -79,6 +118,38 @@ export function scaledConfig(config, size) {
       glassHeight: bulb.glassHeight * f,
       glow: bulb.glow * f,
     },
+  };
+}
+
+/**
+ * The effective config for a set of appearance choices (006 design §1):
+ * size scaling, edge mode, palette, bulbs per arc, timings and glow.
+ * Unknown values fall back to DEFAULT_APPEARANCE.
+ */
+export function appearanceConfig(config, appearance = {}) {
+  const a = normalizeAppearance(appearance);
+  const scaled = scaledConfig(config, a.size);
+  return {
+    ...scaled,
+    mode: a.mode,
+    palette: THEMES[a.theme],
+    bulbsPerArc: a.bulbsPerArc,
+    animation: { ...config.animation, ...SPEEDS[a.speed] },
+    glow: GLOWS[a.glow],
+  };
+}
+
+/** Replaces every unknown value with its default. */
+export function normalizeAppearance(appearance = {}) {
+  const d = DEFAULT_APPEARANCE;
+  const pick = (value, valid, fallback) => (valid(value) ? value : fallback);
+  return {
+    size: pick(appearance.size, (v) => Object.hasOwn(SIZES, v), d.size),
+    mode: pick(appearance.mode, (v) => MODES.includes(v), d.mode),
+    theme: pick(appearance.theme, (v) => Object.hasOwn(THEMES, v), d.theme),
+    bulbsPerArc: pick(appearance.bulbsPerArc, (v) => BULBS_PER_ARC.includes(v), d.bulbsPerArc),
+    speed: pick(appearance.speed, (v) => Object.hasOwn(SPEEDS, v), d.speed),
+    glow: pick(appearance.glow, (v) => Object.hasOwn(GLOWS, v), d.glow),
   };
 }
 

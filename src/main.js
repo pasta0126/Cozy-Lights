@@ -1,48 +1,49 @@
 // Entry point: canvas sizing, layout, animation loop and events from the tray
-// (design §5, §6, §13).
+// (001 design §5, §6, §13; 004 design §3, §4; 006 design §2).
 
-import { CONFIG, DEFAULT_SIZE, scaledConfig } from './config.js';
-import { layoutGarland, arcControlPoint } from './garland.js';
+import { CONFIG, appearanceConfig, normalizeAppearance } from './config.js';
+import { layoutGarland, layoutFrame } from './garland.js';
 import { ProceduralBulbRenderer } from './bulbs.js';
 import { brightness, isHolding, nextChangeAt, transition, isSettled } from './animation.js';
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('garland'));
 const ctx = canvas.getContext('2d');
-const anim = CONFIG.animation;
 const frameInterval = 1000 / CONFIG.maxFps;
 
-// Initial state from Rust (design §6); defaults when opened outside the app.
+// Initial state from Rust (002 design §6); defaults when opened outside the app.
 const initial = window.__COZY__ ?? {};
-let size = initial.size ?? DEFAULT_SIZE;
+let appearance = normalizeAppearance(initial);
 let paused = Boolean(initial.paused);
+let config = appearanceConfig(CONFIG, appearance);
 
-let config = scaledConfig(CONFIG, size);
 let renderer = new ProceduralBulbRenderer(config.bulb);
-let preparedFor = ''; // `${size}@${dpr}` the renderer's sprites were made for
+let preparedFor = ''; // what the renderer's sprites were made for
 let dpr = 1;
+/** @type {{ bulbs: any[], cable: any[], hooks: {x:number,y:number}[], bands: {x:number,y:number,w:number,h:number}[] } | null} */
 let layout = null;
 /** Pre-rendered cable layer, regenerated only on relayout. */
 let cableLayer = null;
 
-/** Pause/resume in progress: per-bulb brightness when it started. */
+/** Pause/resume or speed change in progress: per-bulb brightness when it started. */
 let fadeFrom = null;
 let fadeStart = 0;
 
 let rafId = 0;
 let timerId = 0;
 let lastFrame = 0;
-/** Frames drawn, for checking that nothing is drawn while paused (T3.3). */
+/** Frames drawn, for checking that nothing is drawn while paused (001 T3.3). */
 window.__COZY_FRAMES__ = 0;
 
-/** Recomputes everything that depends on the window size, display scale or garland size. */
+/** Recomputes everything that depends on the window, display scale or appearance. */
 async function relayout() {
   dpr = window.devicePixelRatio || 1;
-  config = scaledConfig(CONFIG, size);
-  const key = `${size}@${dpr}`;
-  if (key !== preparedFor) {
-    renderer = new ProceduralBulbRenderer(config.bulb);
-    await renderer.prepare(config.palette, dpr);
-    preparedFor = key;
+  config = appearanceConfig(CONFIG, appearance);
+  const spritesKey = `${appearance.size}|${appearance.theme}|${appearance.glow}@${dpr}`;
+  if (spritesKey !== preparedFor) {
+    const next = new ProceduralBulbRenderer(config.bulb);
+    await next.prepare(config.palette, dpr, { glow: config.glow });
+    renderer = next;
+    preparedFor = spritesKey;
   }
   canvas.width = Math.round(innerWidth * dpr);
   canvas.height = Math.round(innerHeight * dpr);
@@ -51,13 +52,33 @@ async function relayout() {
     layout = null;
     return;
   }
-  layout = layoutGarland(innerWidth, config);
+  layout = computeLayout(innerWidth, innerHeight);
+  fadeFrom = null; // bulb count may have changed
   cableLayer = renderCable(layout);
   draw(Date.now());
   schedule();
 }
 
-function renderCable({ arcs, anchors }) {
+/** Top strip or full frame (004), in a common shape for drawing. */
+function computeLayout(W, H) {
+  if (config.mode === 'full') {
+    const f = layoutFrame(W, H, config);
+    return { bulbs: f.bulbs, cable: f.cable, hooks: f.corners, bands: f.bands };
+  }
+  const g = layoutGarland(W, config);
+  const cable = [{ type: 'move', x: 0, y: config.anchorY }];
+  for (const arc of g.arcs) {
+    cable.push({ type: 'quad', cx: (arc.x0 + arc.x1) / 2, cy: config.anchorY + 2 * config.sag, x: arc.x1, y: config.anchorY });
+  }
+  const hooks = g.anchors.map((a) => ({ x: Math.min(Math.max(a.x, hookRadius()), W - hookRadius()), y: a.y }));
+  return { bulbs: g.bulbs, cable, hooks, bands: [{ x: 0, y: 0, w: W, h: H }] };
+}
+
+function hookRadius() {
+  return config.cableWidth * 1.25;
+}
+
+function renderCable({ cable, hooks }) {
   const layer = document.createElement('canvas');
   layer.width = canvas.width;
   layer.height = canvas.height;
@@ -66,36 +87,40 @@ function renderCable({ arcs, anchors }) {
   c.strokeStyle = config.cableColor;
   c.lineWidth = config.cableWidth;
   c.lineCap = 'round';
+  c.lineJoin = 'round';
   c.beginPath();
-  c.moveTo(arcs[0].x0, config.anchorY);
-  for (const arc of arcs) {
-    const cp = arcControlPoint(arc, config);
-    c.quadraticCurveTo(cp.x, cp.y, arc.x1, config.anchorY);
+  for (const p of cable) {
+    if (p.type === 'move') c.moveTo(p.x, p.y);
+    else if (p.type === 'line') c.lineTo(p.x, p.y);
+    else c.quadraticCurveTo(p.cx, p.cy, p.x, p.y);
   }
   c.stroke();
-  // Small hooks at the anchor points.
+  // Small hooks at the anchor points (corners in Full mode).
   c.fillStyle = config.cableColor;
-  const r = config.cableWidth * 1.25;
-  for (const a of anchors) {
+  for (const h of hooks) {
     c.beginPath();
-    c.arc(Math.min(Math.max(a.x, r), innerWidth - r), a.y, r, 0, Math.PI * 2);
+    c.arc(h.x, h.y, hookRadius(), 0, Math.PI * 2);
     c.fill();
   }
   return layer;
 }
 
-/** Brightness of bulb i at time t, including a pause/resume transition. */
+/** Brightness of bulb i at time t, including a pause/resume or speed transition. */
 function bulbBrightness(i, t) {
-  const live = paused ? 1 : brightness(i, t, anim);
+  const live = paused ? 1 : brightness(i, t, config.animation);
   if (!fadeFrom) return live;
-  return transition(fadeFrom[i] ?? 1, live, t, fadeStart, anim);
+  return transition(fadeFrom[i] ?? 1, live, t, fadeStart, config.animation);
 }
 
+/** Draws one frame. Only the edge bands are cleared and redrawn (004 design §3). */
 function draw(t) {
   if (!layout) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(cableLayer, 0, 0);
+  for (const r of layout.bands) {
+    const [x, y, w, h] = [r.x * dpr, r.y * dpr, r.w * dpr, r.h * dpr].map(Math.round);
+    ctx.clearRect(x, y, w, h);
+    ctx.drawImage(cableLayer, x, y, w, h, x, y, w, h);
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   layout.bulbs.forEach((b, i) => {
     ctx.save();
@@ -108,7 +133,7 @@ function draw(t) {
 }
 
 /**
- * Decides when the next frame is needed (R6): every frame while something
+ * Decides when the next frame is needed (001 R6): every frame while something
  * changes, a timer until the next fade during holds, nothing once paused.
  */
 function schedule() {
@@ -116,12 +141,13 @@ function schedule() {
   clearTimeout(timerId);
   rafId = timerId = 0;
   if (!layout) return;
+  const anim = config.animation;
   const t = Date.now();
   if (fadeFrom && isSettled(t, fadeStart, anim)) fadeFrom = null;
   if (fadeFrom) {
     rafId = requestAnimationFrame(tick);
   } else if (paused) {
-    // Settled and fully lit: no more frames until resume or resize (R6.2).
+    // Settled and fully lit: no more frames until resume or resize (001 R6.2).
   } else if (isHolding(t, anim)) {
     timerId = setTimeout(() => (rafId = requestAnimationFrame(tick)), nextChangeAt(t, anim) - t);
   } else {
@@ -129,7 +155,7 @@ function schedule() {
   }
 }
 
-/** Frame callback, capped at CONFIG.maxFps (R6.1): early frames are skipped. */
+/** Frame callback, capped at CONFIG.maxFps (001 R6.1): early frames are skipped. */
 function tick(now) {
   rafId = 0;
   if (now - lastFrame < frameInterval - 1) {
@@ -141,14 +167,34 @@ function tick(now) {
   schedule();
 }
 
-/** Pause or resume: fade from the current brightness to the new target (R4.4). */
-function setPaused(value) {
-  if (value === paused) return;
+/** Starts a smooth transition from the current brightness of every bulb. */
+function startTransition() {
   const t = Date.now();
   fadeFrom = layout ? layout.bulbs.map((_, i) => bulbBrightness(i, t)) : null;
   fadeStart = t;
+}
+
+/** Pause or resume: fade from the current brightness to the new target (001 R4.4). */
+function setPaused(value) {
+  if (value === paused) return;
+  startTransition();
   paused = value;
   schedule();
+}
+
+/** New appearance from the tray (004 R1.2, 006 R5.1). */
+function setAppearance(next) {
+  const prev = appearance;
+  appearance = normalizeAppearance(next);
+  const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow'].some((k) => prev[k] !== appearance[k]);
+  if (geometryOrSprites) {
+    relayout();
+  } else if (prev.speed !== appearance.speed) {
+    // Smoothly into the new rhythm (006 R3.2): blend over the new fade time.
+    startTransition();
+    config = appearanceConfig(CONFIG, appearance);
+    schedule();
+  }
 }
 
 addEventListener('resize', relayout);
@@ -166,10 +212,7 @@ watchScale();
 const events = window.__TAURI__?.event;
 if (events) {
   events.listen('animation:paused', (e) => setPaused(Boolean(e.payload?.paused)));
-  events.listen('garland:size', (e) => {
-    size = e.payload?.size ?? DEFAULT_SIZE;
-    relayout();
-  });
+  events.listen('garland:appearance', (e) => setAppearance(e.payload ?? {}));
 }
 
 relayout();

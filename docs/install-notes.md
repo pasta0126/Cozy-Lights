@@ -28,6 +28,10 @@ The garlands appear at the top of every monitor; the icon is in the system tray 
 
 The icon is in the menu bar; there is no Dock icon.
 
+### The menu
+
+Everything is in the menu bar (macOS) / tray (Windows) icon: **Pause Animation**, **Size**, **Edges** (top only or all four edges), **Show Lights** (on top or desktop only), **Colors**, **Bulbs per Arc**, **Speed**, **Glow**, **Start at Login**, **Check for Updates at Startup** and **Quit**. Every choice is remembered.
+
 ### On top or on the desktop only
 
 By default the lights stay **on top of all windows**. To see them only on the bare desktop, behind your apps, choose **Show Lights → On Desktop Only** in the menu. The choice is remembered. On Windows, **Win+D** (Show desktop) keeps them visible on the desktop.

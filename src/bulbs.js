@@ -8,9 +8,10 @@
  * @property {number} width   logical bulb width (glass), in px
  * @property {number} height  logical bulb height (socket + glass), in px.
  *   The anchor point is the top center: the socket, where the bulb hangs from the cable.
- * @property {(palette: string[], dpr: number) => Promise<void>} prepare
+ * @property {(palette: string[], dpr: number, options?: { glow?: number }) => Promise<void>} prepare
  *   Prepares resources (per-color sprites). Called at startup and whenever
- *   the display scale changes.
+ *   the display scale, the palette or the glow changes. `glow` scales the halo
+ *   (006 R4; 1 = normal); renderers may ignore it.
  * @property {(ctx: CanvasRenderingContext2D, colorIndex: number, brightness: number) => void} draw
  *   Draws one bulb. `ctx` is already translated to the socket and rotated so
  *   that +y points away from the cable. `brightness` ∈ [0,1]: 0 = off, 1 = on.
@@ -38,10 +39,10 @@ export class ProceduralBulbRenderer {
     this.sprites = [];
   }
 
-  async prepare(palette, dpr) {
+  async prepare(palette, dpr, { glow = 1 } = {}) {
     this.sprites = palette.map((color) => ({
       off: this.#sprite(dpr, (ctx) => this.#paintOff(ctx, color)),
-      on: this.#sprite(dpr, (ctx) => this.#paintOn(ctx, color)),
+      on: this.#sprite(dpr, (ctx) => this.#paintOn(ctx, color, glow)),
     }));
   }
 
@@ -87,15 +88,15 @@ export class ProceduralBulbRenderer {
     this.#paintSocket(ctx);
   }
 
-  #paintOn(ctx, color) {
+  #paintOn(ctx, color, glowFactor) {
     const { glassWidth: gw, glassHeight: gh, socketHeight: sh, glow } = this.spec;
     const cy = sh + gh * 0.55;
 
     // Glow.
     const r = gh / 2 + glow;
     const halo = ctx.createRadialGradient(0, cy, 0, 0, cy, r);
-    halo.addColorStop(0, rgba(color, 0.55));
-    halo.addColorStop(0.45, rgba(color, 0.22));
+    halo.addColorStop(0, rgba(color, Math.min(1, 0.55 * glowFactor)));
+    halo.addColorStop(0.45, rgba(color, Math.min(1, 0.22 * glowFactor)));
     halo.addColorStop(1, rgba(color, 0));
     ctx.fillStyle = halo;
     ctx.fillRect(-this.spriteWidth / 2, -TOP_PAD, this.spriteWidth, this.spriteHeight);
