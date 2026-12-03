@@ -12,15 +12,15 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 - Light effects: Alternate, Twinkle, Chase, Waves, Breathe, Breathe & Flash, Fill, Steady, Cycle All and Shuffle
 - Color themes, 3 to 6 bulbs per festoon, three speeds and three glow levels
 - Bulb styles: Classic, Globe, Star, Bell, or a Mix of all
-- Optional ornaments hanging from the top: baubles, bells, snowflakes, candy canes, gingerbread cookies, mini trees, holly, and a Catalan set with a Tió and a caganer
+- Optional snowfall: snowflakes drop from the lights and fade away as they fall
 - On top of all windows, or on the desktop only, behind your apps
 - Transparent and click-through: it never gets in your way
-- Controlled from the menu bar (macOS) / system tray (Windows): pause, effect, size, edges, on top / desktop only, colors, bulb style, ornaments, bulbs, speed, glow, start at login, update check, about, quit
+- Controlled from the menu bar (macOS) / system tray (Windows): pause, effect, size, edges, on top / desktop only, colors, bulb style, bulbs, speed, glow, start at login, update check, about, quit
 - Starts at login, and tells you when a new version is out
 - Lightweight: at most 30 fps, and nothing is redrawn while the lights hold still or are paused
 - No administrator rights and no system permissions needed
 
-**Planned:** more animation patterns, optional sound.
+**Planned:** ornaments between the lights (on hold), more animation patterns, optional sound.
 
 ## Platforms
 

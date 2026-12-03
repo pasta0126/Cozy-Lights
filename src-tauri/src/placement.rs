@@ -8,6 +8,10 @@ use crate::settings::{Mode, Size};
 /// Must match `CONFIG.stripHeight` in `src/config.js` (checked by `tests/config.test.js`).
 pub const STRIP_HEIGHT_LOGICAL: f64 = 100.0;
 
+/// Share of the work-area height the snow may fall through (010 R2.3, R4.1).
+/// Must match `CONFIG.snow.maxDepth` in `src/config.js`.
+pub const SNOW_DEPTH: f64 = 0.3;
+
 /// Tolerance, in physical px, when comparing the actual window geometry with
 /// the wanted one (avoids re-applying on rounding differences).
 const TOLERANCE: i64 = 2;
@@ -24,10 +28,10 @@ pub struct Placement {
 /// Computes the window geometry from a monitor's work area, which excludes
 /// the macOS menu bar and Dock and the Windows taskbar: a strip at its top
 /// (Top mode) or the whole work area (Full mode, 004 design §1).
-pub fn compute(monitor: &Monitor, size: Size, mode: Mode) -> Placement {
+pub fn compute(monitor: &Monitor, size: Size, mode: Mode, snow: bool) -> Placement {
     let area = monitor.work_area();
     let height = match mode {
-        Mode::Top => (STRIP_HEIGHT_LOGICAL * size.factor() * monitor.scale_factor()).round() as u32,
+        Mode::Top => top_height(area.size.height, monitor.scale_factor(), size, snow),
         Mode::Full => area.size.height,
     };
     Placement {
@@ -35,6 +39,17 @@ pub fn compute(monitor: &Monitor, size: Size, mode: Mode) -> Placement {
         y: area.position.y,
         width: area.size.width,
         height,
+    }
+}
+
+/// Height of the Top-mode window in physical px: the strip, or 30 % of the
+/// work area while snow is on (010 R4.1), never less than the strip.
+pub fn top_height(area_height: u32, scale: f64, size: Size, snow: bool) -> u32 {
+    let strip = (STRIP_HEIGHT_LOGICAL * size.factor() * scale).round() as u32;
+    if snow {
+        strip.max((f64::from(area_height) * SNOW_DEPTH).round() as u32)
+    } else {
+        strip
     }
 }
 
@@ -61,4 +76,17 @@ pub fn matches(window: &WebviewWindow, p: Placement) -> bool {
         && close(pos.y.into(), p.y.into())
         && close(size.width.into(), p.width.into())
         && close(size.height.into(), p.height.into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn top_height_grows_only_with_snow() {
+        assert_eq!(top_height(1000, 2.0, Size::Large, false), 200);
+        assert_eq!(top_height(1000, 2.0, Size::Large, true), 300);
+        // A very short screen never gets less than the strip.
+        assert_eq!(top_height(400, 2.0, Size::Large, true), 200);
+    }
 }

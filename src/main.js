@@ -1,11 +1,12 @@
 // Entry point: canvas sizing, layout, animation loop and events from the tray
-// (001 design §5, §6, §13; 004 design §3, §4; 006 design §2; 003 design §3–5).
+// (001 design §5, §6, §13; 004 design §3, §4; 006 design §2; 003 design §3–5; 010 design §4).
 
-import { CONFIG, SWITCH_FADE, appearanceConfig, normalizeAppearance } from './config.js';
+import { CONFIG, SWITCH_FADE, appearanceConfig, normalizeAppearance, bulbHeight } from './config.js';
 import { layoutGarland, layoutFrame } from './garland.js';
 import { ProceduralBulbRenderer, ImageBulbRenderer, loadArt, tintImage } from './bulbs.js';
 import { ornamentHooks, pickSpecials, layoutOrnaments } from './ornaments.js';
-import { BULB_ART, ORNAMENT_ART } from './art/manifest.js';
+import { BULB_ART, ORNAMENT_ART, SNOW_ART } from './art/manifest.js';
+import { Snowfall, snowSources } from './snow.js';
 import { ease } from './animation.js';
 import { EFFECTS } from './effects.js';
 
@@ -23,7 +24,7 @@ let renderer = new ProceduralBulbRenderer(config.bulb);
 let preparedFor = ''; // what the renderer's sprites were made for
 /** Loaded artwork, or null if it failed: then 1.2 bulbs and no ornaments (003 R4.3). */
 let images = null;
-const artReady = loadArt({ BULB_ART, ORNAMENT_ART })
+const artReady = loadArt({ BULB_ART, ORNAMENT_ART, SNOW_ART })
   .then((map) => (images = map))
   .catch((e) => console.warn('cozy-lights: artwork failed to load, using the built-in bulbs', e));
 /** Where the Tió and the caganer hang (003 R2.9), kept across relayouts. */
@@ -33,6 +34,16 @@ let dpr = 1;
 let layout = null;
 /** Pre-rendered cable layer, regenerated only on relayout. */
 let cableLayer = null;
+
+/** Snowfall from the top lights (010); each window has its own random snow (R2.6). */
+const snow = new Snowfall(CONFIG.snow, { variants: SNOW_ART.length });
+/** White snowflake sprites and a soft dot, made on relayout (010 design §4). */
+let snowSprites = null;
+/** The area the snow may cover, cleared every frame while it falls. */
+let snowBand = null;
+/** Whether the previous frame drew snow, so its last flakes get cleared too. */
+let snowDrawn = false;
+let snowTime = 0;
 
 /** Pause/resume, speed or effect change in progress: per-bulb brightness when it started. */
 let fadeFrom = null;
@@ -69,6 +80,7 @@ async function relayout() {
   layout = computeLayout(innerWidth, innerHeight);
   fadeFrom = null; // bulb count may have changed
   cableLayer = renderCable(layout);
+  setupSnow(innerWidth, innerHeight);
   draw(Date.now());
   schedule();
 }
@@ -152,6 +164,67 @@ function drawOrnament(c, o) {
   if (art.fixed) c.drawImage(images.get(art.fixed), o.left, top, o.w, o.h);
 }
 
+/**
+ * Where the snow starts and how deep it may fall (010 R2.1, R2.3): 30 % of the
+ * work area, which is the whole window in Top mode (placement.rs makes it that tall).
+ */
+function setupSnow(W, H) {
+  const bh = bulbHeight(config.bulb);
+  const maxDepth = config.mode === 'full' ? H * CONFIG.snow.maxDepth : H;
+  snow.setSources(snowSources(layout.bulbs, config.mode, bh), { width: W, maxDepth, bulbHeight: bh });
+  snow.setSpawning(appearance.snow && !paused);
+  const biggest = CONFIG.snow.size[1] * bh;
+  snowBand = { x: 0, y: 0, w: W, h: Math.min(H, maxDepth + biggest) };
+  snowSprites = images ? makeSnowSprites(biggest) : null;
+}
+
+function makeSnowSprites(size) {
+  const px = Math.max(4, Math.ceil(size * dpr));
+  const flakes = SNOW_ART.map((a) => {
+    const c = document.createElement('canvas');
+    c.height = px;
+    c.width = Math.max(1, Math.round((px * a.w) / a.h));
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(images.get(a.file), 0, 0, c.width, c.height);
+    return c;
+  });
+  const dot = document.createElement('canvas');
+  dot.width = dot.height = 32;
+  const g = dot.getContext('2d');
+  const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.85)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 32, 32);
+  return { flakes, dot };
+}
+
+/** The falling snowflakes, under the bulbs (010 R4.3). */
+function drawSnow() {
+  if (!snowSprites) return;
+  ctx.imageSmoothingQuality = 'high';
+  for (const f of snow.flakes) {
+    if (f.alpha <= 0.003) continue;
+    ctx.globalAlpha = f.alpha;
+    if (f.dot) {
+      const d = f.size * 1.4;
+      ctx.drawImage(snowSprites.dot, f.x - d / 2, f.y - d / 2, d, d);
+      continue;
+    }
+    const img = snowSprites.flakes[f.variant % snowSprites.flakes.length];
+    const h = f.size;
+    const w = (h * img.width) / img.height;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** The active effect (005) and its context. */
 function effect() {
   return EFFECTS[config.effect] ?? EFFECTS.alternate;
@@ -168,13 +241,21 @@ function bulbBrightness(i, t) {
 /** Draws one frame. Only the edge bands are cleared and redrawn (004 design §3). */
 function draw(t) {
   if (!layout) return;
+  snow.step(snowTime ? t - snowTime : 0);
+  snowTime = t;
+  // While snow falls (and one frame after, to clear its last flakes) the snow
+  // area is redrawn too; in Top mode it is the whole window anyway.
+  const snowy = snow.active || snowDrawn;
+  snowDrawn = snow.active;
+  const bands = snowy && config.mode === 'full' ? [snowBand, ...layout.bands] : layout.bands;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  for (const r of layout.bands) {
+  for (const r of bands) {
     const [x, y, w, h] = [r.x * dpr, r.y * dpr, r.w * dpr, r.h * dpr].map(Math.round);
     ctx.clearRect(x, y, w, h);
     ctx.drawImage(cableLayer, x, y, w, h, x, y, w, h);
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (snow.active) drawSnow();
   layout.bulbs.forEach((b, i) => {
     ctx.save();
     ctx.translate(b.x, b.y);
@@ -196,7 +277,8 @@ function schedule() {
   if (!layout) return;
   const t = Date.now();
   if (fadeFrom && t - fadeStart >= fadeDuration) fadeFrom = null;
-  if (fadeFrom) {
+  // A fade in progress, or snow falling (010 R4.2): every frame, capped at 30 fps.
+  if (fadeFrom || snow.active || snowDrawn) {
     rafId = requestAnimationFrame(tick);
     return;
   }
@@ -236,6 +318,7 @@ function setPaused(value) {
   if (value === paused) return;
   startTransition(config.animation.fade);
   paused = value;
+  snow.setSpawning(appearance.snow && !paused); // 010 R3.1: the falling ones finish
   schedule();
 }
 
@@ -243,7 +326,7 @@ function setPaused(value) {
 function setAppearance(next) {
   const prev = appearance;
   appearance = normalizeAppearance(next);
-  const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow', 'bulbStyle', 'ornaments', 'ornamentSeed']
+  const geometryOrSprites = ['size', 'mode', 'theme', 'bulbsPerArc', 'glow', 'bulbStyle', 'ornaments', 'ornamentSeed', 'snow']
     .some((k) => prev[k] !== appearance[k]);
   if (geometryOrSprites) {
     relayout();

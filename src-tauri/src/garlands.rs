@@ -10,7 +10,7 @@ use tauri::{
 };
 
 use crate::placement::{self, Placement};
-use crate::settings::{self, Layer, Ornaments, Settings};
+use crate::settings::{self, Choice, Layer, Ornaments, Settings, ORNAMENTS_ENABLED};
 
 /// How often the watcher checks the monitors (R7.1: changes applied within 2 s).
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -74,7 +74,7 @@ pub fn sync(app: &AppHandle) {
     let mut wanted = HashMap::new();
     for monitor in &monitors {
         let k = key(monitor);
-        let p = placement::compute(monitor, settings.size, settings.mode);
+        let p = placement::compute(monitor, settings.size, settings.mode, settings.snow);
         let existing = inner
             .windows
             .get(&k)
@@ -162,6 +162,9 @@ fn appearance(app: &AppHandle) -> serde_json::Value {
 
 fn payload(settings: Settings, seed: u32) -> serde_json::Value {
     let mut v = settings.appearance();
+    if !ORNAMENTS_ENABLED {
+        v["ornaments"] = serde_json::json!(Ornaments::None.id());
+    }
     v["ornamentSeed"] = serde_json::json!(seed);
     v
 }

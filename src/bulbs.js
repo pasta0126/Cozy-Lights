@@ -154,12 +154,22 @@ export function loadArt(manifest) {
     collect(manifest);
     artPromise = Promise.all(
       [...files].map(async (file) => {
-        const img = new Image();
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = () => reject(new Error(`could not load ${file}`));
-          img.src = file;
-        });
+        // A failed load is retried twice, so one hiccup does not fall back to the built-in bulbs.
+        let img;
+        for (let attempt = 0; ; attempt++) {
+          img = new Image();
+          try {
+            await new Promise((resolve, reject) => {
+              img.onload = resolve;
+              img.onerror = () => reject(new Error(`could not load ${file}`));
+              img.src = file;
+            });
+            break;
+          } catch (e) {
+            if (attempt >= 2) throw e;
+            await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+          }
+        }
         // Decoding ahead is only an optimization; it may fail where loading did not.
         await img.decode().catch(() => {});
         return [file, img];

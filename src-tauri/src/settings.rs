@@ -165,6 +165,10 @@ choice_enum! {
     }
 }
 
+/// Ornaments are suspended since 1.3.2 (003 R2): no submenu, none drawn.
+/// The saved choice is kept so they can come back as they were.
+pub const ORNAMENTS_ENABLED: bool = false;
+
 impl Ornaments {
     /// Sets with a Tió and a caganer, placed at random (003 R2.9).
     pub fn has_specials(self) -> bool {
@@ -185,6 +189,8 @@ pub struct Settings {
     pub effect: Effect,
     pub bulb_style: BulbStyle,
     pub ornaments: Ornaments,
+    /// Snowfall from the lights (010 R1).
+    pub snow: bool,
     /// Whether the first-run "start at login" has been done (002 R1.2, R1.4).
     pub autostart_initialized: bool,
     /// Whether to check GitHub for a new version at startup (002 R2.6).
@@ -205,6 +211,7 @@ impl Default for Settings {
             effect: Effect::Alternate,
             bulb_style: BulbStyle::Classic,
             ornaments: Ornaments::None,
+            snow: false,
             autostart_initialized: false,
             check_updates: true,
         }
@@ -241,6 +248,7 @@ impl Settings {
             effect: choice(&v, "effect", d.effect),
             bulb_style: choice(&v, "bulbStyle", d.bulb_style),
             ornaments: choice(&v, "ornaments", d.ornaments),
+            snow: v.get("snow").and_then(Value::as_bool).unwrap_or(d.snow),
             autostart_initialized: v
                 .get("autostartInitialized")
                 .and_then(Value::as_bool)
@@ -264,6 +272,7 @@ impl Settings {
             "effect": self.effect.id(),
             "bulbStyle": self.bulb_style.id(),
             "ornaments": self.ornaments.id(),
+            "snow": self.snow,
         })
     }
 
@@ -370,6 +379,7 @@ mod tests {
             effect: Effect::BreatheFlash,
             bulb_style: BulbStyle::Star,
             ornaments: Ornaments::Catalan,
+            snow: true,
             autostart_initialized: true,
             check_updates: false,
         };

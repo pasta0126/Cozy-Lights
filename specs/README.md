@@ -48,3 +48,4 @@ All documentation, code, comments and the app's user interface are in **English*
 | 005 | [Light effects (programs)](005-effects/) | Released in 1.2.0 · user check pending |
 | 006 | [Preferences](006-preferences/) | Released in 1.1.0 · user check pending |
 | 009 | [About window](009-about/) | Released in 1.2.0 · user check pending |
+| 010 | [Snowfall](010-snow/) | Released in 1.4.0 · user check pending |

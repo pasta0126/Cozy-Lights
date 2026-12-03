@@ -37,6 +37,8 @@ The decisions below were delegated by the user on 2026-12-03; they can be change
 
 ## R2 — Ornaments
 
+> **Suspended in 1.3.2** (user's decision, 2026-12-03): the **Ornaments** submenu is hidden and no ornaments are drawn, whatever the saved choice, until we decide how and where they should appear. The code, tests and artwork stay in the repository; the requirements below describe the 1.3.0–1.3.1 behavior.
+
 - **R2.1** The tray SHALL include an **Ornaments** submenu with these sets, the current one checked:
 
 | Set | Ornaments |

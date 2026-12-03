@@ -45,6 +45,13 @@
 
 **Covers:** R1.1, R2.2
 
+### T8 · 1.3.2 — ornaments suspended
+- [x] Spec: R2 marked as suspended.
+- [x] `ORNAMENTS_ENABLED = false` in Rust: no **Ornaments** submenu, `ornaments` always sent as `none` (the saved choice is kept).
+- [x] CHANGELOG, README. Published together with 010 as `v1.4.0` (user's decision).
+
+**Covers:** R2 (suspension)
+
 ## Checklist
 
 | # | Check | Req. |

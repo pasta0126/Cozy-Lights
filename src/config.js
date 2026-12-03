@@ -48,6 +48,35 @@ export const CONFIG = {
     maxGlassWidth: 2,
   },
 
+  /** Snowfall from the lights (010 design §3). Lengths in logical px. */
+  snow: {
+    /** Lowest point, as a share of the work-area height. Must match SNOW_DEPTH in placement.rs. */
+    maxDepth: 0.3,
+    /** New flakes per second per 1000 px of width. */
+    rate: 2.5,
+    /** Most flakes at once per window. */
+    max: 80,
+    /** Flake size range, as a multiple of the bulb height. */
+    size: [0.2, 0.7],
+    /** Sideways offset at birth, ± this × bulb height around the bulb. */
+    jitter: 0.35,
+    /** Below this size (× bulb height) a flake is a soft dot. */
+    dotBelow: 0.28,
+    /** Fall speed of the smallest and largest flakes, px/s (±20 % each). */
+    speed: [12, 34],
+    /** Sideways sway: amplitude (px) and angular speed (rad/s) ranges. */
+    sway: [2, 7],
+    swaySpeed: [0.6, 1.4],
+    /** Spin speed range, degrees per second (either direction). */
+    spin: [6, 30],
+    /** Where each flake is gone, as a share of maxDepth. */
+    end: [0.55, 1],
+    /** Fade-in at birth, ms. */
+    fadeIn: 400,
+    /** Longest step simulated at once, ms. */
+    maxStep: 100,
+  },
+
   /** Ornaments (003 R2.7, design §4). */
   ornament: {
     /** Height as a multiple of the bulb height. */
@@ -151,6 +180,7 @@ export const DEFAULT_APPEARANCE = {
   bulbStyle: 'classic',
   ornaments: 'none',
   ornamentSeed: 0,
+  snow: false,
 };
 
 /** Garland sizes (R10.1). Must match `Size::factor()` in src-tauri/src/settings.rs. */
@@ -203,6 +233,7 @@ export function appearanceConfig(config, appearance = {}) {
     bulbStyles: BULB_STYLES[a.bulbStyle],
     ornaments: ORNAMENT_SETS[a.ornaments],
     ornamentSeed: a.ornamentSeed,
+    snowOn: a.snow,
   };
 }
 
@@ -221,6 +252,7 @@ export function normalizeAppearance(appearance = {}) {
     bulbStyle: pick(appearance.bulbStyle, (v) => Object.hasOwn(BULB_STYLES, v), d.bulbStyle),
     ornaments: pick(appearance.ornaments, (v) => Object.hasOwn(ORNAMENT_SETS, v), d.ornaments),
     ornamentSeed: pick(appearance.ornamentSeed, (v) => Number.isInteger(v) && v >= 0, d.ornamentSeed),
+    snow: pick(appearance.snow, (v) => typeof v === 'boolean', d.snow),
   };
 }
 

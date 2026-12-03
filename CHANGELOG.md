@@ -2,6 +2,11 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.4.0] - 2026-12-03
+
+- **Snowfall**: a new tray option that makes snowflakes drop from the lights, drifting and spinning gently as they fall and fading away within the top third of the screen. Off by default.
+- Ornaments are on hold: the **Ornaments** menu is gone for now while we rethink how they should look. Your choice is kept for when they come back.
+
 ## [1.3.1] - 2026-12-03
 
 - Ornaments now always hang on a thread, all at the same length, at every size and number of bulbs.

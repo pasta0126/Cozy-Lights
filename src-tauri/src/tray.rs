@@ -18,6 +18,7 @@ const QUIT_ID: &str = "quit";
 const PAUSE_ID: &str = "pause";
 const AUTOSTART_ID: &str = "autostart";
 const CHECK_UPDATES_ID: &str = "check-updates";
+const SNOW_ID: &str = "snow";
 const UPDATE_ID: &str = "update";
 const ABOUT_ID: &str = "about";
 
@@ -40,7 +41,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
 
     let pause = MenuItem::with_id(app, PAUSE_ID, PAUSE_LABEL, true, None::<&str>)?;
 
-    let choices = vec![
+    let mut choices = vec![
         choice_menu(app, "Effect", settings.effect, |app, v| {
             appearance(app, |s| s.effect == v, |s| s.effect = v)
         })?,
@@ -61,7 +62,6 @@ pub fn create(app: &App) -> tauri::Result<()> {
         choice_menu(app, "Bulb Style", settings.bulb_style, |app, v| {
             appearance(app, |s| s.bulb_style == v, |s| s.bulb_style = v)
         })?,
-        choice_menu(app, "Ornaments", settings.ornaments, garlands::set_ornaments)?,
         choice_menu(app, "Bulbs per Arc", settings.bulbs_per_arc, |app, v| {
             appearance(app, |s| s.bulbs_per_arc == v, |s| s.bulbs_per_arc = v)
         })?,
@@ -72,7 +72,13 @@ pub fn create(app: &App) -> tauri::Result<()> {
             appearance(app, |s| s.glow == v, |s| s.glow = v)
         })?,
     ];
+    if crate::settings::ORNAMENTS_ENABLED {
+        // After Bulb Style, as in 003 design §6.
+        let at = choices.len() - 3;
+        choices.insert(at, choice_menu(app, "Ornaments", settings.ornaments, garlands::set_ornaments)?);
+    }
 
+    let snow_item = CheckMenuItem::with_id(app, SNOW_ID, "Snowfall", true, settings.snow, None::<&str>)?; // 010 R1.1
     let autostart_item = CheckMenuItem::with_id(
         app,
         AUTOSTART_ID,
@@ -97,6 +103,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
         menu.append(&c.submenu)?;
     }
     menu.append_items(&[
+        &snow_item,
         &PredefinedMenuItem::separator(app)?,
         &autostart_item,
         &check_updates,
@@ -131,6 +138,11 @@ pub fn create(app: &App) -> tauri::Result<()> {
                     let wanted = !autostart::is_enabled(app);
                     let now = autostart::set_enabled(app, wanted);
                     let _ = autostart_item.set_checked(now);
+                }
+                SNOW_ID => {
+                    let on = !garlands::settings(app).snow;
+                    garlands::set_appearance(app, |s| s.snow = on);
+                    let _ = snow_item.set_checked(on);
                 }
                 CHECK_UPDATES_ID => {
                     let on = !garlands::settings(app).check_updates;

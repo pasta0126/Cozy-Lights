@@ -240,3 +240,26 @@ export const ORNAMENT_ART = {
     }
   ]
 };
+
+export const SNOW_ART = [
+  {
+    "file": "art/snow-1.png",
+    "w": 56,
+    "h": 64
+  },
+  {
+    "file": "art/snow-2.png",
+    "w": 57,
+    "h": 64
+  },
+  {
+    "file": "art/snow-3.png",
+    "w": 58,
+    "h": 64
+  },
+  {
+    "file": "art/snow-4.png",
+    "w": 57,
+    "h": 64
+  }
+];
