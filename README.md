@@ -4,6 +4,8 @@
 
 Cozy, animated holiday lights for your desktop. A garland hangs in festoons along the top of the screen while you keep working: clicks pass right through it, it never steals focus and it stays out of your Dock and taskbar.
 
+![Cozy Lights running: bulbs fading in and out along the top of the screen while snowflakes fall](assets/demo.gif)
+
 **[⬇ Download the latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest)** · macOS and Windows · [install help](docs/install-notes.md)
 
 ## Features
