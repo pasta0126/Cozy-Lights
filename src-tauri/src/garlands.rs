@@ -114,6 +114,21 @@ pub fn sync(app: &AppHandle) {
             }
         }
     }
+
+    #[cfg(target_os = "macos")]
+    reassert_layer(app, &inner);
+}
+
+/// Sets every garland's layer again (011 R1.2). macOS can lose the window
+/// level at login, after sleep or on a Space change; setting the same level
+/// again is invisible. Silent on errors: this runs every watcher tick.
+#[cfg(target_os = "macos")]
+fn reassert_layer(app: &AppHandle, inner: &Inner) {
+    for label in inner.windows.values() {
+        if let Some(window) = app.get_webview_window(label) {
+            let _ = set_window_layer(&window, inner.settings.layer);
+        }
+    }
 }
 
 /// Starts the monitor watcher thread (R7.1).
@@ -201,16 +216,19 @@ pub fn set_layer(app: &AppHandle, layer: Layer) {
 /// Puts a window on top of windows or on the desktop (002 design §8).
 /// On macOS each call sets the window level, so the order matters.
 fn apply_layer(window: &WebviewWindow, layer: Layer) {
-    let result = match layer {
+    if let Err(e) = set_window_layer(window, layer) {
+        eprintln!("cozy-lights: could not change the window layer: {e}");
+    }
+}
+
+fn set_window_layer(window: &WebviewWindow, layer: Layer) -> tauri::Result<()> {
+    match layer {
         Layer::Top => window
             .set_always_on_bottom(false)
             .and_then(|()| window.set_always_on_top(true)), // 001 R2.3
         Layer::Desktop => window
             .set_always_on_top(false)
             .and_then(|()| window.set_always_on_bottom(true)),
-    };
-    if let Err(e) = result {
-        eprintln!("cozy-lights: could not change the window layer: {e}");
     }
 }
 
@@ -269,5 +287,6 @@ fn create_window(
     placement::apply(&window, p)?;
     window.set_ignore_cursor_events(true)?; // R2.1
     window.show()?;
+    apply_layer(&window, layer); // 011 R1.1: again once shown
     Ok(())
 }

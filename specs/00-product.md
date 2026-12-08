@@ -53,3 +53,4 @@ Renumbered on 2026-12-03 when 002 became the 1.0 release. Spec 001 uses the old 
 | 008   | Code signing and app stores |
 | 009   | About window (version, links, support) |
 | 010   | Snowfall from the lights |
+| 011   | Fix: lights keep their placement after login (1.4.1) |

@@ -2,6 +2,10 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.4.1] - 2026-12-08
+
+- macOS: with **On Top of Windows**, the lights now stay above other windows after restarting the Mac (and after waking from sleep). Before, you had to switch to *On Desktop Only* and back.
+
 ## [1.4.0] - 2026-12-03
 
 - **Snowfall**: a new tray option that makes snowflakes drop from the lights, drifting and spinning gently as they fall and fading away within the top third of the screen. Off by default.

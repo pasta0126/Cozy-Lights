@@ -49,3 +49,4 @@ All documentation, code, comments and the app's user interface are in **English*
 | 006 | [Preferences](006-preferences/) | Released in 1.1.0 · user check pending |
 | 009 | [About window](009-about/) | Released in 1.2.0 · user check pending |
 | 010 | [Snowfall](010-snow/) | Released in 1.4.0 · user check pending |
+| 011 | [Lights stay on top after login](011-layer-after-login/) | Released in 1.4.1 · user check pending |
