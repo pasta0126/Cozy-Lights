@@ -47,6 +47,7 @@ All documentation, code, comments and the app's user interface are in **English*
 | 004 | [Full mode (all four edges)](004-full-mode/) | Released in 1.1.0 · user check pending |
 | 005 | [Light effects (programs)](005-effects/) | Released in 1.2.0 · user check pending |
 | 006 | [Preferences](006-preferences/) | Released in 1.1.0 · user check pending |
+| 008 | [Microsoft Store](008-microsoft-store/) | Tasks approved (2026-12-09) · in progress |
 | 009 | [About window](009-about/) | Released in 1.2.0 · user check pending |
 | 010 | [Snowfall](010-snow/) | Released in 1.4.0 · user check pending |
 | 011 | [Lights stay on top after login](011-layer-after-login/) | Released in 1.4.1 · user check pending |

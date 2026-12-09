@@ -4,7 +4,9 @@ name: Release
 #   vX.Y.Z       → release (the update check announces it)
 #   vX.Y.Z-rc.N  → pre-release (ignored by the update check)
 # The app version (package.json, Cargo.toml, tauri.conf.json) must be X.Y.Z,
-# and CHANGELOG.md must have a "## [X.Y.Z]" entry.
+# and CHANGELOG.md must have a "## [X.Y.Z]" entry (at most 1500 characters as plain text).
+# Final releases also build the Microsoft Store package and, once approved in
+# the "store" environment, submit it (spec 008; setup in packaging/SUBMISSION.md).
 on:
   push:
     tags: ['v*']
@@ -55,15 +57,26 @@ jobs:
           ' CHANGELOG.md | sed -e '/./,$!d' > notes/release.md
           [ -s notes/release.md ] || { echo "::error::CHANGELOG.md has no '## [$VERSION]' entry"; exit 1; }
           { echo; echo '---'; echo; sed "s/X\.Y\.Z/$VERSION/g" docs/install-notes.md; } >> notes/release.md
+      - name: Store text (plain, at most 1500 characters)
+        shell: bash
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          packaging/store-notes.sh "$VERSION" > notes/store.txt \
+            || { echo "::error::$(packaging/store-notes.sh "$VERSION" 2>&1 >/dev/null)"; exit 1; }
       - uses: actions/upload-artifact@v7
         with:
           name: release-notes
-          path: notes/release.md
+          path: |
+            notes/release.md
+            notes/store.txt
 
   build:
     name: Build
     needs: check
     uses: ./.github/workflows/build.yml
+    with:
+      msix: true
 
   publish:
     name: Publish GitHub Release
@@ -101,3 +114,88 @@ jobs:
             gh release create "$TAG" out/* --title "$TITLE" --notes-file dl/release-notes/release.md \
               --verify-tag "${FLAGS[@]}" -R "$GITHUB_REPOSITORY"
           fi
+
+  store:
+    name: Microsoft Store submission
+    needs: [check, publish]
+    # Final releases only; waits for the maintainer's approval (008 R5.2).
+    if: ${{ needs.check.outputs.prerelease == 'false' }}
+    runs-on: windows-latest
+    environment: store
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dl
+
+      - name: Check Store configuration
+        shell: pwsh
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          $missing = 'MSSTORE_TENANT_ID', 'MSSTORE_SELLER_ID', 'MSSTORE_CLIENT_ID', 'MSSTORE_CLIENT_SECRET', 'MSSTORE_PRODUCT_ID' |
+            Where-Object { -not [Environment]::GetEnvironmentVariable($_) }
+          if ($missing) { Write-Output "::error::Missing in the 'store' environment: $($missing -join ', ')"; exit 1 }
+
+      - name: Install the Microsoft Store CLI
+        uses: microsoft/microsoft-store-apppublisher@v1.1
+
+      - name: Sign in to Partner Center
+        shell: pwsh
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          msstore settings --enableTelemetry false | Out-Null
+          msstore reconfigure --tenantId $env:MSSTORE_TENANT_ID --sellerId $env:MSSTORE_SELLER_ID `
+            --clientId $env:MSSTORE_CLIENT_ID --clientSecret $env:MSSTORE_CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { Write-Output '::error::Could not sign in to Partner Center'; exit 1 }
+
+      - name: Upload the package (draft submission)
+        shell: pwsh
+        env:
+          MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          $msix = (Resolve-Path "dl/cozy-lights-windows-msix/CozyLights-$env:VERSION-windows-x64.msix").Path
+          msstore publish (Split-Path $msix) --inputFile $msix --appId $env:MSSTORE_PRODUCT_ID --noCommit
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Set "What's new in this version"
+        shell: pwsh
+        env:
+          MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          $raw = (msstore submission get $env:MSSTORE_PRODUCT_ID) -join "`n"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $start = $raw.IndexOf('{')
+          if ($start -lt 0) { Write-Output '::error::Unexpected output from msstore submission get'; exit 1 }
+          $submission = $raw.Substring($start) | ConvertFrom-Json
+          $notes = Get-Content dl/release-notes/store.txt -Raw
+          $langs = @($submission.Listings.PSObject.Properties.Name)
+          if (-not $langs) { Write-Output '::error::The submission has no listings'; exit 1 }
+          foreach ($lang in $langs) { $submission.Listings.$lang.BaseListing.ReleaseNotes = $notes.Trim() }
+          Write-Output "Release notes set for: $($langs -join ', ')"
+          msstore submission update $env:MSSTORE_PRODUCT_ID ($submission | ConvertTo-Json -Depth 100 -Compress)
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Submit for certification
+        shell: pwsh
+        env:
+          MSSTORE_PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          msstore submission publish $env:MSSTORE_PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "Submitted $env:VERSION to the Microsoft Store for certification." >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Report that the Store was not updated
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          "**The Microsoft Store was not updated.** The GitHub Release v$env:VERSION is published. A draft submission may remain in Partner Center: finish it by hand with the .msix from this run's artifacts (packaging/SUBMISSION.md), or re-run this job." >> $env:GITHUB_STEP_SUMMARY

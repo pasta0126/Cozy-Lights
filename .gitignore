@@ -79,3 +79,9 @@ $RECYCLE.BIN/
 # ── Python (tools/prepare-artwork.py) ─────────────────
 .venv/
 __pycache__/
+
+# ── Microsoft Store (spec 008) ───────────────────────
+# Partner Center identity (template: packaging/store-identity.example.json)
+packaging/store-identity.local.json
+artifacts/
+*.msix

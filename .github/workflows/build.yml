@@ -5,8 +5,18 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      msix_test:
+        description: Also build a TEST Store package (self-signed, for sideloading; not submittable)
+        type: boolean
+        default: false
   # Also used by release.yml to build the release assets.
   workflow_call:
+    inputs:
+      msix:
+        description: Also build the Microsoft Store package (needs the STORE_* repository variables)
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -80,4 +90,42 @@ jobs:
         with:
           name: cozy-lights-windows-portable
           path: src-tauri/target/release/cozy-lights.exe
+          if-no-files-found: error
+      # Microsoft Store package (spec 008, design §7): releases only.
+      - name: Store identity from repository variables
+        if: ${{ inputs.msix }}
+        shell: pwsh
+        env:
+          STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          $missing = 'STORE_IDENTITY_NAME', 'STORE_PUBLISHER', 'STORE_PUBLISHER_DISPLAY_NAME' |
+            Where-Object { -not [Environment]::GetEnvironmentVariable($_) }
+          if ($missing) { Write-Output "::error::Missing repository variable(s): $($missing -join ', ') (see packaging/SUBMISSION.md)"; exit 1 }
+          @{ identityName = $env:STORE_IDENTITY_NAME; publisher = $env:STORE_PUBLISHER; publisherDisplayName = $env:STORE_PUBLISHER_DISPLAY_NAME } |
+            ConvertTo-Json | Set-Content packaging/store-identity.local.json
+      - name: Build MSIX (unsigned, the Store signs it)
+        if: ${{ inputs.msix }}
+        shell: pwsh
+        run: ./packaging/build-msix.ps1
+      - name: Upload MSIX
+        if: ${{ inputs.msix }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cozy-lights-windows-msix
+          path: artifacts/*.msix
+          if-no-files-found: error
+      - name: Build TEST MSIX (self-signed, sideload only)
+        if: ${{ inputs.msix_test }}
+        shell: pwsh
+        run: ./packaging/build-msix.ps1
+      - name: Upload TEST MSIX and its certificate
+        if: ${{ inputs.msix_test }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cozy-lights-windows-msix-test
+          path: |
+            artifacts/*-test.msix
+            artifacts/CozyLights-test.cer
           if-no-files-found: error

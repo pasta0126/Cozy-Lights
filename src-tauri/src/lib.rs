@@ -3,6 +3,7 @@
 mod about;
 mod autostart;
 mod garlands;
+mod package;
 mod placement;
 mod settings;
 mod tray;

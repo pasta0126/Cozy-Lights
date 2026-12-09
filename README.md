@@ -53,6 +53,7 @@ This project follows **spec-driven development**: every feature is specified in 
 | [specs/004-full-mode/](specs/004-full-mode/) | All four edges |
 | [specs/005-effects/](specs/005-effects/) | Light effects (programs) |
 | [specs/006-preferences/](specs/006-preferences/) | Colors, bulbs per arc, speed, glow |
+| [specs/008-microsoft-store/](specs/008-microsoft-store/) | Microsoft Store package and submission |
 | [specs/009-about/](specs/009-about/) | About window |
 
 ### Prerequisites

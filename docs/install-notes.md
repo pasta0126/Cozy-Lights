@@ -16,6 +16,8 @@ What you may see, and how to get past it:
 3. **Antivirus:** unsigned apps are occasionally flagged by mistake. If that happens, restore/allow the file in Windows Security → *Protection history*.
 4. **Portable `.exe` doesn't start:** it needs Microsoft Edge WebView2, built into Windows 11 and up-to-date Windows 10. The installer adds it automatically if missing.
 
+**Microsoft Store:** Cozy Lights is also coming to the Microsoft Store, which installs and updates it without any of the warnings above. A new version may reach the Store a few days after it appears here, while it is certified. If you switch, uninstall this version first: the two are separate apps with separate settings, and with both installed you would get two sets of lights. In the Store version, *Start at Login* is off until you turn it on, and updates come from the Store.
+
 The garlands appear at the top of every monitor; the icon is in the system tray (it may be inside the **^** overflow area — drag it out to keep it visible).
 
 ### macOS (Apple Silicon and Intel)

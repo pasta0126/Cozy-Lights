@@ -2,7 +2,6 @@
 
 use std::sync::Mutex;
 
-use semver::Version;
 use tauri::{
     image::Image,
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
@@ -153,7 +152,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
                     let url = app.state::<Tray>().update_url.lock().unwrap().clone();
                     if let Some(url) = url {
                         if let Err(e) = app.opener().open_url(url, None::<&str>) {
-                            eprintln!("cozy-lights: could not open the release page: {e}");
+                            eprintln!("cozy-lights: could not open the update page: {e}");
                         }
                     }
                 }
@@ -180,14 +179,15 @@ pub fn create(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Adds "Download Cozy Lights X.Y.Z…" at the top of the menu (002 R2.2). Main thread.
-pub fn show_update(app: &AppHandle, version: &Version, url: String) {
+/// Adds the update item ("Download Cozy Lights X.Y.Z…", or "Update Cozy Lights
+/// X.Y.Z in the Store…" in the Store build) at the top of the menu
+/// (002 R2.2, 008 R3.3). Main thread.
+pub fn show_update(app: &AppHandle, label: String, url: String) {
     let tray = app.state::<Tray>();
     let first_time = tray.update_url.lock().unwrap().replace(url).is_none();
     if !first_time {
         return;
     }
-    let label = format!("Download Cozy Lights {version}…");
     let added = MenuItem::with_id(app, UPDATE_ID, label, true, None::<&str>)
         .and_then(|item| tray.menu.insert(&item, 0))
         .and_then(|()| PredefinedMenuItem::separator(app))
