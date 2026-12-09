@@ -8,6 +8,8 @@ Cozy, animated holiday lights for your desktop. A garland hangs in festoons alon
 
 **[⬇ Download the latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest)** · macOS and Windows · [install help](docs/install-notes.md)
 
+**Windows:** also on the **[Microsoft Store](https://apps.microsoft.com/detail/9P6KQV0ZKVJK)**, with automatic updates and no security warnings.
+
 ## Features
 
 - A garland hanging in festoons along the top of **every monitor**, or along all four edges like a frame
@@ -81,7 +83,9 @@ git tag v1.0.0 && git push origin v1.0.0
 
 ## Installation
 
-Download the files from the [latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest):
+On Windows, the easiest way is the **[Microsoft Store](https://apps.microsoft.com/detail/9P6KQV0ZKVJK)**: it installs and updates Cozy Lights without any warnings.
+
+Or download the files from the [latest release](https://github.com/pasta0126/Cozy-Lights/releases/latest):
 
 - **macOS:** `CozyLights-X.Y.Z-macos-universal.dmg` — drag *Cozy Lights* to Applications.
 - **Windows:** `CozyLights-X.Y.Z-windows-setup.exe` (per-user installer, no UAC prompt) or `CozyLights-X.Y.Z-windows-portable.exe`.

@@ -56,7 +56,7 @@ All steps are in `packaging/SUBMISSION.md` (T6).
 
 ### T11 · First Store submission
 - [x] Submission 1 filled in Partner Center (pricing, properties, age rating, en-US listing, screenshots, certification notes) and the v1.5.0 `.msix` uploaded; submitted for certification on 2026-12-09, set to publish as soon as it passes. Uploading the package made Partner Center ask for a `runFullTrust` justification (Submission options) and switch Properties to "uses personal information", which requires the privacy policy URL.
-- [ ] Once published: Claude adds the Store link to the install notes and README.
+- [x] Passed certification and published (checked 2026-12-09); Store link <https://apps.microsoft.com/detail/9P6KQV0ZKVJK> added to the README and install notes.
 
 From the next release on, approving the `store` job is enough (S4).
 
