@@ -54,8 +54,8 @@ All steps are in `packaging/SUBMISSION.md` (T6).
 ### T10 · Release 1.5.0
 - [x] CHANGELOG, version 1.5.0; tag `v1.5.0` (2026-12-09). The `store` job of this first release is **rejected**: the first submission is made by hand (T11).
 
-### T11 · First Store submission **(you)**
-- [ ] In Partner Center, following `SUBMISSION.md` *(draft Submission 1 filled by Claude on 2026-12-09: pricing, properties, age-rating answers, en-US listing texts + tile icon, certification notes; left: IARC terms checkbox, screenshots, package)*: pricing and availability, properties (category, privacy URL), age rating, upload the `.msix` from the v1.5.0 run artifacts, listing from `listing-en-US.md`, screenshots, certification notes; submit and wait for certification.
+### T11 · First Store submission
+- [x] Submission 1 filled in Partner Center (pricing, properties, age rating, en-US listing, screenshots, certification notes) and the v1.5.0 `.msix` uploaded; submitted for certification on 2026-12-09, set to publish as soon as it passes. Uploading the package made Partner Center ask for a `runFullTrust` justification (Submission options) and switch Properties to "uses personal information", which requires the privacy policy URL.
 - [ ] Once published: Claude adds the Store link to the install notes and README.
 
 From the next release on, approving the `store` job is enough (S4).

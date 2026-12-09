@@ -63,3 +63,8 @@ Screenshots, description and the rest of the listing are not touched by the work
 
 ## Images
 `packaging/generate-store-images.py` (Pillow) makes `msix/Assets/*.png` and `store-listing/app-tile-icon-300x300.png` from `src-tauri/icons/icon.png`. Run it again if the icon changes; the outputs are committed.
+
+## Notes from the first submission (2026-12-09)
+- After uploading the package, Partner Center asks **why the app needs `runFullTrust`** (Submission options → Restricted capabilities). Answer used: a Win32 app (Tauri) packaged as MSIX; transparent, click-through, always-on-top windows along the screen edges and a tray icon, via standard Win32 window APIs; no file access, no data collection.
+- The same upload switches **Properties → Privacy policy** to "Yes, my product uses personal information" and requires the privacy policy URL: <https://pasta0126.github.io/Cozy-Lights/privacy>.
+- Partner Center kept only five keywords.
