@@ -46,8 +46,8 @@ All steps are in `packaging/SUBMISSION.md` (T6).
 ### T8 · Test package on Windows **(you)**
 - [ ] Build or download the test package (Actions → Build → Run workflow with *Also build a TEST Store package*, or `build-msix.ps1` without identity), sideload it and run checks M1–M6; run the Windows App Certification Kit on it. Fixes go back to T1–T5.
 
-### T9 · Screenshots **(you)**
-- [ ] 4–5 screenshots at 1920×1080 as listed in design §8 → `packaging/store-listing/screenshots/` (Claude can crop, rename and check sizes).
+### T9 · Screenshots
+- [x] 4 screenshots at 1920×1080 in `packaging/store-listing/screenshots/`, uploaded with captions (2026-12-09). No Windows PC was at hand, so they are renders of the app's own drawing code in Chrome over a plain night wallpaper; the tray-menu shot was dropped. Replace them with real Windows captures when possible.
 
 **Covers:** R6.2
 

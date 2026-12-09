@@ -47,19 +47,19 @@ Do not write it by hand: it comes from `CHANGELOG.md`. The release workflow sets
 - No accounts, no ads, no telemetry
 
 ## Screenshots (Desktop), in this order
-PNG, 1920x1080, plain wallpaper. Caption after the dash (optional, 200 characters at most).
+PNG, 1920x1080. Caption after the dash (optional, 200 characters at most).
+Rendered from the app's own drawing code (`src/`) in Chrome over a plain night wallpaper (no Windows UI), since no Windows PC was at hand; replace them with real Windows captures when possible.
 1. `screenshots/01-top.png` — A garland of holiday lights along the top of your screen.
 2. `screenshots/02-all-edges.png` — Or along all four edges, like a frame.
 3. `screenshots/03-styles.png` — Pick the colors and the bulb style.
 4. `screenshots/04-snow.png` — Gentle snowfall from the lights.
-5. `screenshots/05-menu.png` — Everything from the system tray.
 
 ## Store display images
 - 1:1 App tile icon (300x300): `app-tile-icon-300x300.png`
 - Leave everything else empty.
 
 ## Keywords
-`christmas lights`, `holiday lights`, `desktop decoration`, `garland`, `christmas`, `snow`, `festive`
+`christmas lights`, `desktop decoration`, `garland`, `christmas`, `snow` (Partner Center dropped `holiday lights` and `festive` without saying why; five are enough)
 
 ## Copyright and trademark info
 `© 2026 pasta0126`
