@@ -5,26 +5,26 @@ Spec: [specs/008-microsoft-store](../specs/008-microsoft-store/). The Store gets
 ## One-time setup
 
 ### 1. Reserve the name
-- [ ] Partner Center → Apps and games → **New product** → *MSIX or PWA app* → reserve **Cozy Lights** (if taken: *Cozy Lights – Desktop Garland*).
+- [x] Partner Center → Apps and games → **New product** → *MSIX or PWA app* → reserved **Cozy Lights** (2026-12-09). Store ID **9P6KQV0ZKVJK**, <https://apps.microsoft.com/detail/9P6KQV0ZKVJK>, PFN `Pasta0126.CozyLights_jetprxjvyf7cp`.
 
 ### 2. Package identity → repository variables
 Partner Center → Cozy Lights → Product management → **Product identity**. These values are public (they are inside every package), so they are variables, not secrets.
-- [ ] GitHub → Settings → Secrets and variables → Actions → **Variables**:
+- [x] GitHub → Settings → Secrets and variables → Actions → **Variables** (set 2026-12-09):
   - `STORE_IDENTITY_NAME` = `Package/Identity/Name`
   - `STORE_PUBLISHER` = `Package/Identity/Publisher` (starts with `CN=`)
   - `STORE_PUBLISHER_DISPLAY_NAME` = `Package/Properties/PublisherDisplayName`
 - [ ] For local builds, the same values in `packaging/store-identity.local.json` (git-ignored; template: `store-identity.example.json`).
-- [ ] Note the **Store ID** (`9…`) and the Store link `https://apps.microsoft.com/detail/<Store ID>` (install notes and README, after the first publication).
+- [x] Note the **Store ID** (`9…`) and the Store link `https://apps.microsoft.com/detail/<Store ID>` (install notes and README, after the first publication).
 
 ### 3. Privacy policy
-- [ ] GitHub → Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
+- [x] GitHub → Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
 - [ ] Check that <https://pasta0126.github.io/Cozy-Lights/privacy> opens (source: `docs/privacy.md`).
 
 ### 4. Automated submission: the `store` environment
 GitHub → Settings → Environments → **New environment** `store`:
-- [ ] Required reviewers: you (this is the approval before anything reaches the Store). Deployment branches and tags: tags `v*`.
-- [ ] Variable `MSSTORE_PRODUCT_ID` = the Store ID.
-- [ ] Secrets, from a Microsoft Entra application associated with the Partner Center account (**Moth-Eidol's can be reused**; it is per account, not per app):
+- [x] Required reviewers: you (this is the approval before anything reaches the Store). Deployment branches and tags: tags `v*`.
+- [x] Variable `MSSTORE_PRODUCT_ID` = the Store ID.
+- [ ] Secrets (**pending**; only needed from the second release on; Moth-Eidol's `store` environment has only `MSSTORE_SELLER_ID` set so far), from a Microsoft Entra application associated with the Partner Center account (**Moth-Eidol's can be reused**; it is per account, not per app):
   - `MSSTORE_TENANT_ID`: Partner Center → Settings (gear) → Account settings → User management → Microsoft Entra applications (also Organization profile → Tenants).
   - `MSSTORE_CLIENT_ID`: the application (client) ID there.
   - `MSSTORE_CLIENT_SECRET`: *Add new key* on that application; copy the value at once (shown only once). Or reuse Moth-Eidol's current one.

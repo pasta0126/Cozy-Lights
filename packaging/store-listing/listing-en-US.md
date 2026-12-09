@@ -65,19 +65,21 @@ PNG, 1920x1080, plain wallpaper. Caption after the dash (optional, 200 character
 `© 2026 pasta0126`
 
 ## Properties
-- Category: **Personalization** (if not offered for apps, **Entertainment**).
+- Category: **Entertainment**, no secondary category. (*Personalization* only offers asset subcategories — Fonts, Themes, Wallpaper… — that do not fit an app.)
+- Personal information: **No, my product doesn't use any personal information**.
 - Privacy policy URL: <https://pasta0126.github.io/Cozy-Lights/privacy>
 - Website: <https://github.com/pasta0126/Cozy-Lights>
 - Support contact info: <https://github.com/pasta0126/Cozy-Lights/issues>
 - System requirements: none beyond Windows 10 version 1809 or later.
 
 ## Pricing and availability
-Free, all markets, public audience, no trial, no in-app purchases.
+Free (base price 0, currency EUR – Spain), all markets, public audience, discoverable, release as soon as possible, no trial, no in-app purchases.
 
 ## Age rating questionnaire
-Category **Other app** (not a game). Answer **No** to every question: no user-generated content or sharing, no communication between users, no location sharing, no purchases of digital goods, no ads, no violence, language, drugs, gambling or sexual content. Expected rating: **3+ / Everyone**.
+IARC questionnaire, type **All Other App Types**. Answer **No** to every question: no user-generated content or sharing, no communication between users, no location sharing, no purchases of digital goods, no ads, no violence, language, drugs, gambling or sexual content. Result: **IARC 3+, PEGI 3, ESRB Everyone, USK Everyone**.
 
 ## Notes for certification
+Partner Center → Cozy Lights → Supplemental info → **Additional Testing Information**.
 ```
 Cozy Lights is a desktop decoration: it shows transparent, click-through, always-on-top windows along the edges of every monitor with animated holiday lights, and is controlled from a system tray icon (there is no main window; right- or left-click the tray icon to open the menu). runFullTrust is needed for these desktop windows and the tray icon. The app collects no data; its only network use is the Microsoft Store update check through Windows. Start at Login is off until the user turns it on from the tray menu.
 ```

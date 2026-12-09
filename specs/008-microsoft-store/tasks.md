@@ -36,10 +36,10 @@ Tasks marked **(you)** are done by the maintainer in Partner Center, GitHub sett
 **Covers:** R4.3, R6.1, R6.3, R6.4, R7.1, R7.2
 
 ### T7 · One-time setup **(you)**
-- [ ] Reserve **Cozy Lights** in Partner Center (fallback "Cozy Lights – Desktop Garland"); give Claude the identity values (Product identity: `Package/Identity/Name`, `Publisher`, `PublisherDisplayName`) and the Store ID.
-- [ ] Repository variables `STORE_IDENTITY_NAME`, `STORE_PUBLISHER`, `STORE_PUBLISHER_DISPLAY_NAME`.
-- [ ] Environment `store` with you as required reviewer; secrets `MSSTORE_TENANT_ID`, `MSSTORE_CLIENT_ID`, `MSSTORE_CLIENT_SECRET`, `MSSTORE_SELLER_ID` (Moth-Eidol's Entra ID application can be reused) and variable `MSSTORE_PRODUCT_ID`.
-- [ ] GitHub Pages from `main` `/docs`, so the privacy policy URL works.
+- [x] Reserve **Cozy Lights** in Partner Center (fallback "Cozy Lights – Desktop Garland"); give Claude the identity values (Product identity: `Package/Identity/Name`, `Publisher`, `PublisherDisplayName`) and the Store ID.
+- [x] Repository variables `STORE_IDENTITY_NAME`, `STORE_PUBLISHER`, `STORE_PUBLISHER_DISPLAY_NAME`.
+- [ ] Environment `store` with you as required reviewer *(done, with `MSSTORE_PRODUCT_ID`)*; secrets `MSSTORE_TENANT_ID`, `MSSTORE_CLIENT_ID`, `MSSTORE_CLIENT_SECRET`, `MSSTORE_SELLER_ID` (Moth-Eidol's Entra ID application can be reused) and variable `MSSTORE_PRODUCT_ID`.
+- [x] GitHub Pages from `main` `/docs`, so the privacy policy URL works.
 
 All steps are in `packaging/SUBMISSION.md` (T6).
 
@@ -55,7 +55,7 @@ All steps are in `packaging/SUBMISSION.md` (T6).
 - [ ] CHANGELOG, README, version 1.5.0; tag `v1.5.0`. The `store` job of this first release is **rejected**: the first submission is made by hand (T11).
 
 ### T11 · First Store submission **(you)**
-- [ ] In Partner Center, following `SUBMISSION.md`: pricing and availability, properties (category, privacy URL), age rating, upload the `.msix` from the v1.5.0 run artifacts, listing from `listing-en-US.md`, screenshots, certification notes; submit and wait for certification.
+- [ ] In Partner Center, following `SUBMISSION.md` *(draft Submission 1 filled by Claude on 2026-12-09: pricing, properties, age-rating answers, en-US listing texts + tile icon, certification notes; left: IARC terms checkbox, screenshots, package)*: pricing and availability, properties (category, privacy URL), age rating, upload the `.msix` from the v1.5.0 run artifacts, listing from `listing-en-US.md`, screenshots, certification notes; submit and wait for certification.
 - [ ] Once published: Claude adds the Store link to the install notes and README.
 
 From the next release on, approving the `store` job is enough (S4).
