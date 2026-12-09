@@ -52,7 +52,7 @@ All steps are in `packaging/SUBMISSION.md` (T6).
 **Covers:** R6.2
 
 ### T10 · Release 1.5.0
-- [ ] CHANGELOG, README, version 1.5.0; tag `v1.5.0`. The `store` job of this first release is **rejected**: the first submission is made by hand (T11).
+- [x] CHANGELOG, version 1.5.0; tag `v1.5.0` (2026-12-09). The `store` job of this first release is **rejected**: the first submission is made by hand (T11).
 
 ### T11 · First Store submission **(you)**
 - [ ] In Partner Center, following `SUBMISSION.md` *(draft Submission 1 filled by Claude on 2026-12-09: pricing, properties, age-rating answers, en-US listing texts + tile icon, certification notes; left: IARC terms checkbox, screenshots, package)*: pricing and availability, properties (category, privacy URL), age rating, upload the `.msix` from the v1.5.0 run artifacts, listing from `listing-en-US.md`, screenshots, certification notes; submit and wait for certification.

@@ -2,6 +2,11 @@
 
 All notable changes to Cozy Lights. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.5.0] - 2026-12-09
+
+- **Microsoft Store:** Cozy Lights is coming to the Microsoft Store for Windows. The Store version updates itself through the Store, tells you when a new version is ready, and starts at sign-in only if you turn **Start at Login** on.
+- The installer and portable versions on GitHub work as before.
+
 ## [1.4.1] - 2026-12-08
 
 - macOS: with **On Top of Windows**, the lights now stay above other windows after restarting the Mac (and after waking from sleep). Before, you had to switch to *On Desktop Only* and back.
